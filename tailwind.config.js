@@ -36,5 +36,9 @@ module.exports = {
     // ar: styles the Arabic (right-to-left) page. Used instead of Tailwind's rtl: variant,
     // which is built on :where() and is dropped whole by the older phones in the browserslist.
     plugin(({ addVariant }) => addVariant('ar', '[dir="rtl"] &')),
+    // hscroll: styles the projects as one long row. Projects.tsx sets data-hscroll only while its
+    // scroll-driven travel is running, so without it (reduced motion, no JavaScript) every project
+    // stays reachable in a plain grid.
+    plugin(({ addVariant }) => addVariant('hscroll', '[data-hscroll] &')),
   ],
 }

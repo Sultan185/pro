@@ -20,7 +20,7 @@ Personal portfolio for a Full-Stack Developer (Laravel, React, Salla ecosystem).
 | Statement | SplitText words, opacity scrubbed to scroll so the paragraph lights up as you read |
 | Stats | Count-up tweens triggered once on enter |
 | Marquee | Two counter-moving loops; `timeScale`, direction and `skewX` follow `ScrollTrigger.getVelocity()` |
-| Projects | Desktop: pinned section, horizontal track on scrub, per-panel `containerAnimation` triggers (image drift, copy stagger, scale-in), live counter and progress bar. Mobile: `ScrollTrigger.batch` vertical reveals |
+| Projects | Desktop: pinned section, horizontal track on scrub, per-panel `containerAnimation` triggers (image drift, copy stagger, scale-in), live counter and progress bar. Mobile: `ScrollTrigger.batch` vertical reveals. The single-row layout is behind the `hscroll:` Tailwind variant, which only applies while the pin is running (`data-hscroll` on the section); otherwise the projects are a two-column grid |
 | Experience | Rail drawn on scrub, per-role timelines, `toggleClass` highlights the active role |
 | Skills | `ScrollTrigger.batch` 3D flip-in, random-order chip stagger, pointer spotlight |
 | Contact | Scrubbed giant outline type, SplitText chars, magnetic buttons |
@@ -117,4 +117,4 @@ Deploy `out/` to any static host (GitHub Pages, Netlify, Vercel, S3). Update `pr
 
 ## Accessibility
 
-Animations are skipped for `prefers-reduced-motion`; initial hidden states are gated on an `html.js` class so content is visible even without JavaScript; the custom cursor only activates on fine-pointer devices; all interactive elements are real links/buttons.
+Animations are skipped for `prefers-reduced-motion` (on desktop the projects then show as a plain two-column grid instead of the pinned horizontal scroll); initial hidden states are gated on an `html.js` class so content is visible even without JavaScript; the custom cursor only activates on fine-pointer devices; all interactive elements are real links/buttons.
