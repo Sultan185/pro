@@ -3,8 +3,8 @@
 import { useRef, useState } from 'react'
 import { useMotion } from '@/lib/useMotion'
 import { ArrowUpRight, Languages, Menu, X } from 'lucide-react'
-import { gsap, ScrollTrigger } from '@/lib/gsap'
-import { onIntroDone } from '@/lib/intro'
+import { gsap, ScrollTrigger, REDUCED } from '@/lib/gsap'
+import { isCompact, onIntroDone } from '@/lib/intro'
 import { asset, profile } from '@/lib/data'
 import { useLocale } from '@/lib/i18n'
 import { pathOf } from '@/lib/locale'
@@ -21,6 +21,9 @@ export default function Nav() {
   const bar = useRef<HTMLElement>(null)
   const progress = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
+  // Read inside scroll callbacks, which outlive any single render.
+  const openRef = useRef(false)
+  openRef.current = open
   const { locale, t } = useLocale()
 
   // A plain link: the other language is a separate page with its own <html lang dir>.
@@ -30,23 +33,38 @@ export default function Nav() {
   useMotion(
     () => {
       let ready = false
-      gsap.set(bar.current, { yPercent: -100 })
-      const off = onIntroDone(() => {
-        gsap.to(bar.current, { yPercent: 0, duration: 1.1, delay: 0.7, ease: 'expo.out', onComplete: () => { ready = true } })
-        gsap.from('[data-nav-item]', { y: -16, opacity: 0, duration: 0.8, delay: 0.9, stagger: 0.06, ease: 'expo.out' })
-      })
+      let off = () => {}
+      // The bar is in the HTML, so it is on screen before this runs. Sliding it in only works
+      // behind the desktop preloader; on a phone it would vanish and come back.
+      if (isCompact() || window.matchMedia(REDUCED).matches) {
+        ready = true
+      } else {
+        gsap.set(bar.current, { yPercent: -100 })
+        off = onIntroDone(() => {
+          gsap.to(bar.current, { yPercent: 0, duration: 1.1, delay: 0.7, ease: 'expo.out', onComplete: () => { ready = true } })
+          gsap.from('[data-nav-item]', { y: -16, opacity: 0, duration: 0.8, delay: 0.9, stagger: 0.06, ease: 'expo.out' })
+        })
+      }
 
-      gsap.to(progress.current, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } })
+      // Reading progress: CSS ties it to scroll position where it can (globals.css); this is the fallback.
+      if (!window.CSS?.supports?.('animation-timeline: scroll()')) {
+        gsap.to(progress.current, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } })
+      }
 
-      // Hide on scroll down, reveal on scroll up (only once the user is in control).
+      // Hide on scroll down, reveal on scroll up (only once the user is in control, and never
+      // while the phone menu is open). Scroll updates arrive every frame, so a tween starts
+      // only when the bar actually has to change state.
+      let shown = true
+      const show = (next: boolean) => {
+        if (!ready || next === shown) return
+        shown = next
+        gsap.to(bar.current, { yPercent: next ? 0 : -100, duration: 0.45, ease: 'power3.out', overwrite: true })
+      }
       ScrollTrigger.create({
         start: 120,
         end: 'max',
-        onUpdate: (self) => {
-          if (!ready) return
-          gsap.to(bar.current, { yPercent: self.direction === 1 ? -100 : 0, duration: 0.5, ease: 'power3.out', overwrite: true })
-        },
-        onLeaveBack: () => ready && gsap.to(bar.current, { yPercent: 0, duration: 0.4, overwrite: true }),
+        onUpdate: (self) => show(self.direction !== 1 || openRef.current),
+        onLeaveBack: () => show(true),
       })
 
       // Mark the link of the section currently under the reading line.
@@ -69,9 +87,10 @@ export default function Nav() {
 
   return (
     <header ref={bar} className="fixed inset-x-0 top-0 z-50 will-change-transform">
-      <div className="border-b border-line bg-bg/70 backdrop-blur-xl">
+      {/* Blurring what scrolls under a fixed bar is redone every frame: fine on a desktop GPU, heavy on a phone. */}
+      <div className="border-b border-line bg-bg/95 lg:bg-bg/70 lg:backdrop-blur-xl">
         <div className="wrap flex h-16 items-center justify-between">
-          <a href="#top" className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight">
+          <a href="#top" className="-m-2 flex items-center gap-2 p-2 font-display text-sm font-semibold tracking-tight">
             <span className="grid h-7 w-7 place-items-center rounded-md bg-primary font-mono text-xs text-black">MS</span>
             <span className="hidden sm:inline">{t(profile.name)}</span>
           </a>
@@ -91,23 +110,25 @@ export default function Nav() {
           </nav>
 
           <div className="flex items-center gap-2 md:hidden">
-            <a {...switchLang} className="flex h-10 items-center gap-1.5 rounded-full border border-line px-3.5 text-sm">
+            <a {...switchLang} className="flex h-11 items-center gap-1.5 rounded-full border border-line px-4 text-sm">
               <Languages size={15} /> {t(ui.nav.switchTo)}
             </a>
             <button
               aria-label={t(open ? ui.nav.closeMenu : ui.nav.openMenu)}
+              aria-expanded={open}
+              aria-controls="phone-menu"
               onClick={() => setOpen((v) => !v)}
-              className="grid h-10 w-10 place-items-center rounded-full border border-line"
+              className="grid h-11 w-11 place-items-center rounded-full border border-line"
             >
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
-        <div ref={progress} className="h-px origin-left scale-x-0 bg-gradient-to-r from-primary to-primary-soft ar:origin-right ar:bg-gradient-to-l" />
+        <div ref={progress} data-progress className="h-px origin-left scale-x-0 bg-gradient-to-r from-primary to-primary-soft ar:origin-right ar:bg-gradient-to-l" />
       </div>
 
       {open && (
-        <div className="border-b border-line bg-bg/95 backdrop-blur-xl md:hidden">
+        <div id="phone-menu" className="border-b border-line bg-bg md:hidden">
           <div className="wrap flex flex-col py-4">
             {links.map((l) => (
               <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="py-3 font-display text-2xl font-medium">

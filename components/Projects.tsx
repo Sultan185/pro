@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import Image from 'next/image'
 import { useMotion } from '@/lib/useMotion'
 import { ArrowUpRight, MoveRight } from 'lucide-react'
-import { gsap, ScrollTrigger, SplitText, DESKTOP, MOBILE, FINE } from '@/lib/gsap'
+import { gsap, ScrollTrigger, SplitText, DESKTOP, FINE } from '@/lib/gsap'
 import { projects, type Project } from '@/lib/data'
 import { useLocale } from '@/lib/i18n'
 import { ui } from '@/lib/ui'
@@ -17,6 +17,7 @@ function Panel({ p, i }: { p: Project; i: number }) {
   return (
     <article
       data-panel
+      data-rise
       className="group relative flex w-full min-w-0 shrink-0 flex-col hscroll:h-full hscroll:w-[46vw] xl:hscroll:w-[42vw]"
       style={{ ['--accent' as string]: p.accent }}
     >
@@ -27,7 +28,10 @@ function Panel({ p, i }: { p: Project; i: number }) {
         data-cursor={t(ui.projects.open)}
         className="relative block aspect-[16/10] overflow-hidden rounded-3xl border border-line bg-surface hscroll:aspect-auto hscroll:min-h-0 hscroll:flex-1"
       >
-        <div data-img-wrap className="absolute inset-y-0 -inset-x-[8%] will-change-transform">
+        {/* Wider than its frame, and its own layer, only in the desktop row where it drifts sideways.
+            Stacked or in the grid it sits still: nine promoted layers behind rounded corners made
+            every scrolled frame on a phone three times as expensive. */}
+        <div data-img-wrap className="absolute inset-0 hscroll:-inset-x-[8%] hscroll:will-change-transform">
           <Image
             src={p.image}
             alt={`${p.name} ${t(ui.projects.screenshot)}`}
@@ -42,7 +46,7 @@ function Panel({ p, i }: { p: Project; i: number }) {
         <span dir="ltr" className="absolute left-5 top-5 font-mono text-[11px] uppercase tracking-[0.25em] text-white/80">
           {pad(i + 1)} <span className="text-white/40">/ {pad(projects.length)}</span>
         </span>
-        <span className="absolute right-5 top-5 rounded-full border border-white/15 bg-black/40 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-white/80 backdrop-blur">
+        <span className="absolute right-5 top-5 rounded-full border border-white/15 bg-black/60 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-white/80 lg:bg-black/40 lg:backdrop-blur">
           {p.year}
         </span>
         <span className="absolute bottom-5 right-5 grid h-12 w-12 place-items-center rounded-full bg-fg text-bg transition-transform duration-500 group-hover:rotate-45 group-hover:scale-110">
@@ -77,8 +81,8 @@ export default function Projects() {
     () => {
       const mm = gsap.matchMedia()
 
-      // Heading reveal (all motion-enabled sizes)
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // ---- Desktop: the heading rises out of a mask (phones and tablets: CSS entrance, [data-rise])
+      mm.add(DESKTOP, () => {
         SplitText.create(title.current, {
           type: 'lines,words',
           mask: 'lines',
@@ -146,24 +150,6 @@ export default function Projects() {
         }
       })
 
-      // ---- Mobile / tablet: vertical list with batched reveals
-      mm.add(MOBILE, () => {
-        const panels = gsap.utils.toArray<HTMLElement>('[data-panel]')
-        gsap.set(panels, { opacity: 0, y: 60 })
-        ScrollTrigger.batch(panels, {
-          start: 'top 88%',
-          once: true,
-          onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.12 }),
-        })
-        panels.forEach((panel) => {
-          gsap.fromTo(
-            panel.querySelector('[data-img-wrap]'),
-            { yPercent: -5 },
-            { yPercent: 5, ease: 'none', scrollTrigger: { trigger: panel, start: 'top bottom', end: 'bottom top', scrub: true } },
-          )
-        })
-      })
-
       // ---- Hover tilt on fine pointers
       mm.add(FINE, () => {
         const cleanups = gsap.utils.toArray<HTMLElement>('[data-panel] > a').map((el) => {
@@ -192,7 +178,7 @@ export default function Projects() {
         <div className="wrap flex shrink-0 items-end justify-between gap-8 pb-8 lg:pb-12 hscroll:pb-8">
           <div>
             <p className="eyebrow mb-4">{t(ui.projects.eyebrow)}</p>
-            <h2 ref={title} className="font-display text-[clamp(1.9rem,4vw,3.25rem)] font-semibold leading-[1.02] tracking-tightest">
+            <h2 ref={title} data-rise className="font-display text-[clamp(1.9rem,4vw,3.25rem)] font-semibold leading-[1.02] tracking-tightest">
               <Accent parts={t(ui.projects.title)} />
             </h2>
           </div>

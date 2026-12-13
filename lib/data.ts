@@ -31,7 +31,8 @@ export const profile = {
   // The Arabic file is printed from cv/cv-ar.html (python3 cv/build.py).
   cv: { en: asset('/Mohamed_Ashraf_Sultan_CV.pdf'), ar: asset('/Mohamed_Ashraf_Sultan_CV_AR.pdf') } as Text,
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mohamed-sultan.mohamedsoltan1852.workers.dev',
-  photo: asset('/profile.jpeg'),
+  // 1000px WebP made from profile.jpeg (magick profile.jpeg -resize 1000x1000 -quality 78 profile.webp).
+  photo: asset('/profile.webp'),
   intro: {
     en: 'I design and ship multi-tenant SaaS products that hold up under real load: idempotent webhook pipelines, tuned MySQL schemas and payment flows that reconcile to the cent. My work runs in production across 1,000+ live merchant stores.',
     ar: 'أصمّم وأطلق منتجات SaaS متعددة المستأجرين تصمد تحت الضغط الحقيقي: مسارات Webhook لا تتكرر أحداثها، ومخططات MySQL مضبوطة الأداء، ومسارات دفع تتطابق حتى آخر هللة. أعمالي تعمل اليوم في أكثر من 1,000 متجر نشط.',

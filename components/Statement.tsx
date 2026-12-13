@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { useMotion } from '@/lib/useMotion'
-import { gsap, SplitText, MOTION } from '@/lib/gsap'
+import { gsap, SplitText, DESKTOP, MOBILE, MOTION } from '@/lib/gsap'
 import { stats } from '@/lib/data'
 import { useLocale } from '@/lib/i18n'
 import { ui } from '@/lib/ui'
@@ -16,7 +16,11 @@ export default function Statement() {
   useMotion(
     () => {
       const mm = gsap.matchMedia()
-      mm.add(MOTION, () => {
+      mm.add({ compact: MOBILE, wide: DESKTOP }, (ctx) => {
+        // A word that reaches exactly 1 stops being its own stacking context, and the browser lays
+        // the page out again, once per word and again on the way back. Phones stop a hair short
+        // of 1: it looks the same and scrolling through the paragraph costs them no layout at all.
+        const lit = ctx.conditions?.compact ? 0.999 : 1
         SplitText.create(text.current, {
           type: 'words',
           autoSplit: true,
@@ -25,27 +29,40 @@ export default function Statement() {
               self.words,
               { opacity: 0.12 },
               {
-                opacity: 1,
+                opacity: lit,
                 ease: 'none',
                 stagger: 0.08,
                 scrollTrigger: { trigger: text.current, start: 'top 78%', end: 'bottom 45%', scrub: 0.6 },
               },
             ),
         })
+      })
 
+      mm.add(MOTION, () => {
         gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el, i) => {
           const target = Number(el.dataset.count)
           const obj = { v: 0 }
+          let shown = 0
           el.textContent = '0'
           gsap.to(obj, {
             v: target,
             duration: 2,
             ease: 'power3.out',
             delay: i * 0.12,
-            onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString('en-US') },
+            // Most frames round to the number already on screen; writing it again would redo layout.
+            onUpdate: () => {
+              const n = Math.round(obj.v)
+              if (n === shown) return
+              shown = n
+              el.textContent = n.toLocaleString('en-US')
+            },
             scrollTrigger: { trigger: '[data-stats]', start: 'top 85%', once: true },
           })
         })
+      })
+
+      // Phones and tablets use the CSS entrance instead ([data-rise]).
+      mm.add(DESKTOP, () => {
         gsap.from('[data-stat]', {
           yPercent: 40, opacity: 0, duration: 1, stagger: 0.12, ease: 'expo.out',
           scrollTrigger: { trigger: '[data-stats]', start: 'top 85%', once: true },
@@ -73,7 +90,7 @@ export default function Statement() {
             {stats.map((s) => {
               const suffix = <span className="text-primary">{s.suffix}</span>
               return (
-                <div key={s.label.en} data-stat className="min-w-0 border-b border-line px-1 py-8 md:border-b-0 md:border-r md:px-8 md:last:border-r-0 md:first:pl-0 ar:md:border-l ar:md:border-r-0 ar:md:last:border-l-0 ar:md:first:pl-8 ar:md:first:pr-0">
+                <div key={s.label.en} data-stat data-rise className="min-w-0 border-b border-line px-1 py-8 md:border-b-0 md:border-r md:px-8 md:last:border-r-0 md:first:pl-0 ar:md:border-l ar:md:border-r-0 ar:md:last:border-l-0 ar:md:first:pl-8 ar:md:first:pr-0">
                   {/* Arabic puts the sign after the number in reading order, so on its left: +1,000 and %35. */}
                   <dd dir="ltr" className="mb-2 font-display text-[clamp(2.1rem,11vw,3rem)] font-semibold tracking-tight sm:text-6xl ar:text-right">
                     {rtl && suffix}

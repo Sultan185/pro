@@ -1,13 +1,14 @@
 'use client'
 
 import { useMotion } from '@/lib/useMotion'
-import { gsap, ScrollTrigger, SplitText, MOTION, FINE, REDUCED } from '@/lib/gsap'
+import { gsap, ScrollTrigger, SplitText, DESKTOP, MOBILE, FINE, REDUCED } from '@/lib/gsap'
 import { markMotionReady } from '@/lib/safe'
 
 /**
  * Page-wide motion primitives, declared once:
- *  - [data-split]    headline lines rise out of a mask, re-split on resize/font load
+ *  - [data-split]    headline lines rise out of a mask, re-split on resize/font load (desktop)
  *  - [data-reveal]   batched fade-and-rise
+ *  - [data-rise]     fade-and-rise on phones and tablets, for what desktop animates its own way
  *  - [data-magnetic] element leans toward the pointer
  */
 export default function Motion() {
@@ -15,7 +16,7 @@ export default function Motion() {
     markMotionReady()
     const mm = gsap.matchMedia()
 
-    mm.add(MOTION, () => {
+    mm.add(DESKTOP, () => {
       gsap.utils.toArray<HTMLElement>('[data-split]').forEach((el) => {
         SplitText.create(el, {
           type: 'lines,words',
@@ -34,6 +35,34 @@ export default function Motion() {
         once: true,
         onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.08, overwrite: true }),
       })
+    })
+
+    // Phones and tablets: the entrances themselves are CSS (globals.css). This only says when.
+    mm.add(MOBILE, () => {
+      const els = gsap.utils.toArray<HTMLElement>('[data-reveal], [data-rise]')
+      if (!('IntersectionObserver' in window)) {
+        els.forEach((el) => el.classList.add('is-in'))
+        return
+      }
+      const io = new IntersectionObserver(
+        (entries) => {
+          let i = 0
+          for (const entry of entries) {
+            // Whatever is already above the viewport counts as seen, so a page opened half way
+            // down has nothing invisible behind it.
+            const above = entry.boundingClientRect.top < 0
+            if (!entry.isIntersecting && !above) continue
+            const el = entry.target as HTMLElement
+            // Things that arrive together follow one another.
+            el.style.setProperty('--rise-delay', `${above ? 0 : Math.min(i++, 5) * 70}ms`)
+            el.classList.add('is-in')
+            io.unobserve(el)
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px' },
+      )
+      els.forEach((el) => io.observe(el))
+      return () => io.disconnect()
     })
 
     mm.add(FINE, () => {

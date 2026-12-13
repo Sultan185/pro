@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { useMotion } from '@/lib/useMotion'
-import { gsap, ScrollTrigger, MOTION, FINE } from '@/lib/gsap'
+import { gsap, ScrollTrigger, DESKTOP, FINE } from '@/lib/gsap'
 import { skills } from '@/lib/data'
 import { useLocale } from '@/lib/i18n'
 import { ui } from '@/lib/ui'
@@ -16,7 +16,9 @@ export default function Skills() {
   useMotion(
     () => {
       const mm = gsap.matchMedia()
-      mm.add(MOTION, () => {
+      // Cards tip in and their chips pop one by one. Phones and tablets get the CSS entrance
+      // ([data-rise]): six cards and seventy chips animated by script is a lot to ask of them.
+      mm.add(DESKTOP, () => {
         const cards = gsap.utils.toArray<HTMLElement>('[data-skill]')
         gsap.set(cards, { opacity: 0, rotateX: -55, y: 80, transformOrigin: '50% 0%', transformPerspective: 900 })
         ScrollTrigger.batch(cards, {
@@ -74,7 +76,7 @@ export default function Skills() {
           {skills.map((g) => {
             const Icon = g.icon
             return (
-              <div key={g.title.en} data-skill className="card group overflow-hidden p-6 will-change-transform">
+              <div key={g.title.en} data-skill data-rise className="card group overflow-hidden p-6 lg:will-change-transform">
                 <div data-glow className="pointer-events-none absolute left-0 top-0 h-64 w-64 rounded-full bg-primary/20 opacity-0 blur-3xl" />
                 <div className="relative mb-5 flex items-center gap-3">
                   <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface-2 text-primary transition-colors duration-500 group-hover:bg-primary group-hover:text-black">

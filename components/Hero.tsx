@@ -4,12 +4,16 @@ import { useRef } from 'react'
 import Image from 'next/image'
 import { useMotion } from '@/lib/useMotion'
 import { ArrowDown, ArrowUpRight, Download, Github, Linkedin, Mail, MessageCircle } from 'lucide-react'
-import { gsap, ScrollTrigger, SplitText, MOTION, DESKTOP, FINE, REDUCED } from '@/lib/gsap'
+import { gsap, ScrollTrigger, SplitText, DESKTOP, FINE, REDUCED } from '@/lib/gsap'
 import { onIntroDone } from '@/lib/intro'
+import { watchOffscreen } from '@/lib/offscreen'
 import { profile } from '@/lib/data'
 import { useLocale } from '@/lib/i18n'
 import { ui } from '@/lib/ui'
 import Accent from './Accent'
+
+/** Order in the CSS entrance used on phones and tablets (see [data-hero-in] in globals.css). */
+const stagger = (i: number) => ({ ['--i' as string]: i })
 
 export default function Hero() {
   const { rtl, t } = useLocale()
@@ -21,9 +25,13 @@ export default function Hero() {
   useMotion(
     () => {
       const mm = gsap.matchMedia()
+      // The pulsing dot, the rings and the scroll cue stop once the hero is scrolled away.
+      const stopWatching = watchOffscreen(root.current!)
 
-      mm.add(MOTION, () => {
-        // ---- 1. Intro timeline (built paused, played when the preloader hands over)
+      // ---- 1. Desktop intro timeline (built paused, played when the preloader hands over).
+      //         Phones and tablets skip it: their hero is on screen from the first paint and
+      //         eases in with CSS ([data-hero-in] in globals.css), so it never waits on this script.
+      mm.add(DESKTOP, () => {
         // Arabic letters join up, so that headline moves word by word, never letter by letter.
         const split = SplitText.create(headline.current, { type: rtl ? 'lines,words' : 'lines,words,chars', mask: 'lines' })
         const pieces = rtl ? split.words : split.chars
@@ -42,20 +50,13 @@ export default function Hero() {
 
         const off = onIntroDone(() => intro.play())
 
-        // ---- 2. Idle loops
-        void [
-          gsap.to('[data-orbit="1"]', { rotate: 360, duration: 45, ease: 'none', repeat: -1 }),
-          gsap.to('[data-orbit="2"]', { rotate: -360, duration: 70, ease: 'none', repeat: -1 }),
-          gsap.to('[data-scrollcue]', { y: 8, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
-        ]
-
         return () => {
           off()
           split.revert()
         }
       })
 
-      // ---- 3. Desktop only: the hero is sticky and recedes while the sheet slides over it.
+      // ---- 2. Desktop only: the hero is sticky and recedes while the sheet slides over it.
       //         Phones get a normal, lightweight scroll (no sticky, no blur, no big layers).
       mm.add(DESKTOP, () => {
         gsap.to(inner.current, {
@@ -73,7 +74,7 @@ export default function Hero() {
         })
       })
 
-      // ---- 4. Pointer parallax across depth layers
+      // ---- 3. Pointer parallax across depth layers
       mm.add(FINE, () => {
         const layers = gsap.utils.toArray<HTMLElement>('[data-depth]').map((el) => {
           const depth = Number(el.dataset.depth)
@@ -98,6 +99,8 @@ export default function Hero() {
       mm.add(REDUCED, () => {
         gsap.set('[data-hero-fade]', { clearProps: 'all' })
       })
+
+      return stopWatching
     },
     { scope: root },
   )
@@ -112,10 +115,12 @@ export default function Hero() {
 
         <div className="wrap relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.3fr_0.85fr] lg:pt-16">
           <div className="min-w-0">
-            <p data-hero-fade className="eyebrow mb-6 translate-y-3">
+            <p data-hero-fade data-hero-in className="eyebrow mb-6 lg:translate-y-3">
               {t(profile.role)} {t(ui.sep)} {t(profile.tagline)}
             </p>
 
+            {/* No entrance on the headline or the paragraph under it: one of the two is the largest
+                paint on a phone, and browsers only count it once it is painted fully visible. */}
             <h1
               ref={headline}
               className="font-display text-[clamp(2rem,10.5vw,2.75rem)] font-semibold leading-[1.02] tracking-tightest [font-kerning:none] sm:text-[clamp(2.75rem,6.6vw,5.4rem)] sm:leading-[1]"
@@ -123,11 +128,11 @@ export default function Hero() {
               <Accent parts={t(ui.hero.headline)} />
             </h1>
 
-            <p data-hero-fade className="mt-7 max-w-xl translate-y-3 text-base leading-relaxed text-muted sm:text-lg">
+            <p data-hero-fade className="mt-7 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:translate-y-3">
               {t(profile.intro)}
             </p>
 
-            <div data-hero-fade className="mt-9 flex translate-y-3 flex-wrap items-center gap-3">
+            <div data-hero-fade data-hero-in style={stagger(1)} className="mt-9 flex flex-wrap items-center gap-3 lg:translate-y-3">
               <a href="#work" className="btn-primary" data-magnetic>
                 {t(ui.hero.seeWork)} <ArrowDown size={16} />
               </a>
@@ -155,7 +160,7 @@ export default function Hero() {
               </div>
             </div>
 
-            <div data-hero-fade className="mt-8 flex translate-y-3 items-center gap-2 text-sm text-muted">
+            <div data-hero-fade data-hero-in style={stagger(2)} className="mt-8 flex items-center gap-2 text-sm text-muted lg:translate-y-3">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
@@ -165,18 +170,26 @@ export default function Hero() {
           </div>
 
           {/* Portrait */}
-          <div data-depth="1.6" className="relative mx-auto hidden w-full max-w-[400px] [perspective:1200px] sm:block lg:max-w-none">
-            <div data-orbit="1" className="pointer-events-none absolute inset-[-6%] rounded-full border border-dashed border-line-strong" />
-            <div data-orbit="2" className="pointer-events-none absolute inset-[-14%] rounded-full border border-line">
-              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-primary shadow-glow" />
+          <div data-depth="1.6" data-hero-in style={stagger(3)} className="relative mx-auto hidden w-full max-w-[400px] [perspective:1200px] sm:block lg:max-w-none">
+            {/* The intro scales the outer rings; the inner ones spin on their own in CSS. */}
+            <div data-orbit className="pointer-events-none absolute inset-[-6%]">
+              <div className="orbit h-full w-full rounded-full border border-dashed border-line-strong" />
+            </div>
+            <div data-orbit className="pointer-events-none absolute inset-[-14%]">
+              <div className="orbit-slow relative h-full w-full rounded-full border border-line">
+                <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-primary shadow-glow" />
+              </div>
             </div>
             <div ref={frame} className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-line bg-surface will-change-transform [transform-style:preserve-3d]">
+              {/* Phones never show the portrait, so it must not be fetched there: the image is
+                  lazy (a hidden lazy image is skipped) and the early fetch is limited to the
+                  widths that display it. */}
+              <link rel="preload" as="image" href={profile.photo} media="(min-width: 640px)" fetchPriority="high" />
               <Image
                 data-portrait
                 src={profile.photo}
                 alt={t(profile.name)}
                 fill
-                priority
                 sizes="(min-width: 1024px) 36vw, 80vw"
                 className="object-cover will-change-transform"
               />
@@ -202,9 +215,9 @@ export default function Hero() {
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-7 hidden justify-center sm:flex">
-          <a href="#about" data-hero-fade className="pointer-events-auto flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-dim ar:text-xs">
+          <a href="#about" data-hero-fade data-hero-in style={stagger(4)} className="pointer-events-auto flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-dim ar:text-xs">
             {t(ui.hero.scroll)}
-            <span data-scrollcue className="h-8 w-px bg-gradient-to-b from-primary to-transparent" />
+            <span className="scroll-cue h-8 w-px bg-gradient-to-b from-primary to-transparent" />
           </a>
         </div>
       </div>

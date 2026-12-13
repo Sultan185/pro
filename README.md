@@ -19,14 +19,27 @@ Personal portfolio for a Full-Stack Developer (Laravel, React, Salla ecosystem).
 | Hero → content | Hero is `position: sticky`; it scales, blurs and dims on scrub while the content sheet slides over it |
 | Statement | SplitText words, opacity scrubbed to scroll so the paragraph lights up as you read |
 | Stats | Count-up tweens triggered once on enter |
-| Marquee | Two counter-moving loops; `timeScale`, direction and `skewX` follow `ScrollTrigger.getVelocity()` |
-| Projects | Desktop: pinned section, horizontal track on scrub, per-panel `containerAnimation` triggers (image drift, copy stagger, scale-in), live counter and progress bar. Mobile: `ScrollTrigger.batch` vertical reveals. The single-row layout is behind the `hscroll:` Tailwind variant, which only applies while the pin is running (`data-hscroll` on the section); otherwise the projects are a two-column grid |
+| Marquee | Two counter-moving loops. With a mouse, `timeScale`, direction and `skewX` follow `ScrollTrigger.getVelocity()`; on touch screens it is a plain CSS loop |
+| Projects | Desktop: pinned section, horizontal track on scrub, per-panel `containerAnimation` triggers (image drift, copy stagger, scale-in), live counter and progress bar. Phones and tablets: a stacked list with the CSS entrance. The single-row layout is behind the `hscroll:` Tailwind variant, which only applies while the pin is running (`data-hscroll` on the section); otherwise the projects are a two-column grid |
 | Experience | Rail drawn on scrub, per-role timelines, `toggleClass` highlights the active role |
 | Skills | `ScrollTrigger.batch` 3D flip-in, random-order chip stagger, pointer spotlight |
 | Contact | Scrubbed giant outline type, SplitText chars, magnetic buttons |
-| Nav | Scroll progress, hide on scroll down, active link via `toggleClass` |
+| Nav | Scroll progress (a CSS scroll timeline where supported), hide on scroll down, active link via `toggleClass` |
 
 Rules the code follows: every animation lives inside `useGSAP` (automatic cleanup), responsive and reduced-motion variants go through `gsap.matchMedia()`, SplitText uses `autoSplit` + `onSplit` so text re-splits after font load and resize, and pointer effects use `gsap.quickTo` instead of React state.
+
+### Phones and tablets
+
+Below 1024px the page keeps its look but hands the motion to the browser, so a slow phone is not asked to run script on every frame. The table above describes the desktop version; this is what changes:
+
+- **No preloader and no scripted hero intro.** The hero is readable at the first paint and eases in with CSS (`[data-hero-in]`). The headline and the paragraph under it do not animate at all, because one of them is the largest paint.
+- **Entrances are CSS.** One `IntersectionObserver` in `Motion.tsx` adds `.is-in` to `[data-reveal]` and `[data-rise]` elements as they arrive, and the `rise` animation in `globals.css` does the rest. `[data-rise]` marks what has its own choreography on desktop (split headlines, project panels, skill cards, roles, stats).
+- **Scroll-linked pieces use CSS scroll timelines** where the browser supports them: the nav progress bar, the experience rail and the giant footer words. GSAP drives them otherwise.
+- **Loops pause off screen.** The availability dot, the portrait rings, the scroll cue and the marquee are CSS animations, and `lib/offscreen.ts` pauses them once their section is scrolled away.
+- **Nothing expensive to paint.** No blur filters or backdrop blur, and project images are not separate layers outside the desktop row.
+- **The portrait is not downloaded below 640px**, where it is hidden.
+
+When changing an animation, check both versions: a tween added inside a `MOTION` block runs on phones too.
 
 ## Languages
 
@@ -54,11 +67,11 @@ app/
 components/
   Document.tsx     <html>, boot script, JSON-LD, Preloader, SmoothScroll, Cursor
   Home.tsx         sticky hero + content sheet
-  Preloader.tsx    intro timeline (skipped on repeat visits and reduced motion)
+  Preloader.tsx    intro timeline (skipped on phones and tablets, repeat visits and reduced motion)
   Nav.tsx  Hero.tsx  Statement.tsx  Marquee.tsx
   Projects.tsx     pinned horizontal scroll
   Experience.tsx  Skills.tsx  Contact.tsx
-  Motion.tsx       page-wide primitives: [data-split], [data-reveal], [data-magnetic]
+  Motion.tsx       page-wide primitives: [data-split], [data-reveal], [data-rise], [data-magnetic]
   SmoothScroll.tsx Lenis integration
   Cursor.tsx       custom cursor (fine pointers only)
   Accent.tsx       headline with its middle part in the accent colour
@@ -69,15 +82,18 @@ lib/
   i18n.tsx         LocaleProvider and the useLocale() hook
   seo.ts           metadata, hreflang and JSON-LD per language
   fonts.ts  fonts-ar.ts   font stacks for the English and the Arabic page
+  gsap.ts          plugin registration, defaults, media-query constants
+  intro.ts         preloader → hero handoff, and what counts as a phone or tablet
+  offscreen.ts     pauses looping animations while their section is off screen
+  lenis.ts         shared Lenis instance
 cv/
   cv-ar.html       source of the Arabic CV
   build.py         prints it to public/Mohamed_Ashraf_Sultan_CV_AR.pdf
-  gsap.ts          plugin registration, defaults, media-query constants
-  intro.ts         preloader → hero handoff
-  lenis.ts         shared Lenis instance
 public/
   projects/*.webp  project screenshots (1200×750)
-  profile.jpeg  favicon.svg
+  profile.webp     portrait used by the page (1000px, made from profile.jpeg)
+  profile.jpeg     original portrait, kept as the source
+  favicon.svg
   Mohamed_Ashraf_Sultan_CV.pdf  Mohamed_Ashraf_Sultan_CV_AR.pdf
 ```
 

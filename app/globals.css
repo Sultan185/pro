@@ -74,16 +74,91 @@
   }
   .glow-orb {
     background: radial-gradient(closest-side, rgba(255,106,0,0.35), transparent 70%);
-    filter: blur(40px);
+  }
+  /* A blur filter over a layer this large is costly to raster on phone GPUs, and the
+     gradient is already soft without it. */
+  @media (min-width: 1024px) {
+    .glow-orb { filter: blur(40px); }
   }
 }
 
 /* Initial hidden states so nothing flashes before GSAP takes over.
    Gated on html.js (set by an inline script in Document.tsx) so content is
    never stuck invisible if JavaScript fails, and skipped for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   html.js [data-reveal] { opacity: 0; transform: translateY(28px); }
+}
+/* Phones and tablets: entrances are plain CSS, started by a single IntersectionObserver
+   (Motion.tsx). They run on the compositor, so they stay smooth while the page is busy,
+   and no script runs per frame. [data-rise] marks what has its own choreography on desktop. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  html.js :is([data-reveal], [data-rise]) { opacity: 0; }
+  html.js :is([data-reveal], [data-rise]).is-in {
+    opacity: 1;
+    animation: rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--rise-delay, 0ms);
+  }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+/* The scripted hero intro (preloader, split headline) is desktop only, so only there
+   does the hero start hidden. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   html.js [data-hero-fade] { opacity: 0; }
+}
+/* Phones and tablets: the hero is readable at first paint and eases in with plain CSS.
+   Nothing here waits for JavaScript. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  [data-hero-in] {
+    animation: hero-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}
+@keyframes hero-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* ---- Loops that run on the compositor. A scripted loop costs a main-thread frame
+   60 times a second for as long as the page is open, even while it is off screen. */
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes cue { to { transform: translateY(8px); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .orbit { animation: orbit 45s linear infinite; }
+  .orbit-slow { animation: orbit 70s linear infinite reverse; }
+  .scroll-cue { animation: cue 1.1s ease-in-out infinite alternate; }
+}
+/* Touch devices get the plain marquee below; pointer devices get the scroll-reactive
+   one built in Marquee.tsx. The two never run together. */
+@media (prefers-reduced-motion: no-preference) and (pointer: coarse),
+       (prefers-reduced-motion: no-preference) and (pointer: none) {
+  [data-row] { animation: marquee 38s linear infinite; }
+  [data-row="1"] { animation-direction: reverse; }
+}
+/* Loops stop while their section is off screen (lib/offscreen.ts sets the attribute). */
+[data-offscreen] * { animation-play-state: paused !important; }
+
+/* Phones and tablets: what follows the scroll position does so without any script where the
+   browser can do that. The components move these themselves otherwise, and always on desktop.
+   - the giant footer words (Contact.tsx)
+   - the experience rail, drawn as the line 65% down the screen passes over it (Experience.tsx) */
+#contact { --dir: 1; }
+[dir="rtl"] #contact { --dir: -1; }
+@keyframes giant-out { from { transform: translateX(calc(8% * var(--dir))); } to { transform: translateX(calc(-28% * var(--dir))); } }
+@keyframes giant-back { from { transform: translateX(calc(-28% * var(--dir))); } to { transform: translateX(calc(8% * var(--dir))); } }
+@keyframes rail { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@supports (animation-timeline: view()) {
+  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+    [data-timeline] { view-timeline: --rail block; view-timeline-inset: 65% 35%; }
+    [data-rail] { animation: rail linear both; animation-timeline: --rail; animation-range: cover; }
+    #contact { view-timeline: --contact block; }
+    [data-giant="1"] { animation: giant-out linear both; animation-timeline: --contact; animation-range: cover; }
+    [data-giant="2"] { animation: giant-back linear both; animation-timeline: --contact; animation-range: cover; }
+  }
+}
+
+/* Reading progress in the nav. Where the browser can tie an animation to scroll position,
+   the bar never touches the main thread; elsewhere Nav.tsx drives it. */
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@supports (animation-timeline: scroll()) {
+  [data-progress] { animation: progress linear both; animation-timeline: scroll(root block); }
 }
 
 /* The film grain is a full-screen filtered layer: desktop only. */
@@ -93,6 +168,7 @@
 
 /* Fail open: set when motion code throws or never starts (see lib/safe.ts, Document.tsx). */
 html.no-motion [data-reveal],
+html.no-motion [data-rise],
 html.no-motion [data-hero-fade],
 html.no-motion [data-panel],
 html.no-motion [data-skill],

@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import { useMotion } from '@/lib/useMotion'
 import { ArrowUpRight } from 'lucide-react'
-import { gsap, ScrollTrigger, MOTION } from '@/lib/gsap'
+import { gsap, ScrollTrigger, DESKTOP, MOBILE, MOTION } from '@/lib/gsap'
 import { experience, education } from '@/lib/data'
 import { useLocale } from '@/lib/i18n'
 import { ui } from '@/lib/ui'
@@ -17,13 +17,35 @@ export default function Experience() {
 
   useMotion(
     () => {
-      gsap.matchMedia().add(MOTION, () => {
-        // The rail draws itself with scroll.
+      const mm = gsap.matchMedia()
+
+      // The rail draws itself with scroll.
+      const rail = () =>
         gsap.fromTo(
           line.current,
           { scaleY: 0 },
           { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '[data-timeline]', start: 'top 65%', end: 'bottom 65%', scrub: 0.5 } },
         )
+      // On phones and tablets CSS does this off the main thread where it can (globals.css).
+      mm.add(MOBILE, () => {
+        if (!window.CSS?.supports?.('animation-timeline: view()')) rail()
+      })
+
+      mm.add(MOTION, () => {
+        // Highlight whichever role is crossing the reading line.
+        gsap.utils.toArray<HTMLElement>('[data-job]').forEach((job) => {
+          ScrollTrigger.create({
+            trigger: job,
+            start: 'top 60%',
+            end: 'bottom 60%',
+            toggleClass: { targets: job, className: 'is-active' },
+          })
+        })
+      })
+
+      // Line-by-line entrance. Phones and tablets bring each role in as one piece ([data-rise]).
+      mm.add(DESKTOP, () => {
+        rail()
 
         gsap.utils.toArray<HTMLElement>('[data-job]').forEach((job) => {
           const dot = job.querySelector('[data-dot]')
@@ -34,14 +56,6 @@ export default function Experience() {
           const tl = gsap.timeline({ scrollTrigger: { trigger: job, start: 'top 78%', once: true } })
           tl.to(dot, { scale: 1, duration: 0.6, ease: 'back.out(3)' })
             .to(parts, { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, 0.05)
-
-          // Highlight whichever role is crossing the reading line.
-          ScrollTrigger.create({
-            trigger: job,
-            start: 'top 60%',
-            end: 'bottom 60%',
-            toggleClass: { targets: job, className: 'is-active' },
-          })
         })
 
         gsap.from('[data-edu]', {
@@ -64,7 +78,7 @@ export default function Experience() {
           />
           <div className="space-y-4">
             {education.map((e) => (
-              <div key={e.title.en} data-edu className="card p-5">
+              <div key={e.title.en} data-edu data-rise className="card p-5">
                 <p className="font-display font-semibold">{t(e.title)}</p>
                 <p className="mt-1 text-sm text-muted">{t(e.org)}</p>
                 <p className="mt-2 font-mono text-[11px] uppercase tracking-widest text-dim ar:text-[13px]">
@@ -77,11 +91,11 @@ export default function Experience() {
 
         <div data-timeline className="relative pl-8 sm:pl-12 ar:pl-0 ar:pr-8 ar:sm:pr-12">
           <div className="absolute bottom-0 left-[7px] top-0 w-px bg-line sm:left-[11px] ar:left-auto ar:right-[7px] ar:sm:right-[11px]" />
-          <div ref={line} className="absolute bottom-0 left-[7px] top-0 w-px origin-top bg-gradient-to-b from-primary to-primary-soft sm:left-[11px] ar:left-auto ar:right-[7px] ar:sm:right-[11px]" />
+          <div ref={line} data-rail className="absolute bottom-0 left-[7px] top-0 w-px origin-top bg-gradient-to-b from-primary to-primary-soft sm:left-[11px] ar:left-auto ar:right-[7px] ar:sm:right-[11px]" />
 
           <ol className="space-y-14">
             {experience.map((x) => (
-              <li key={x.company.en + x.period.en} data-job className="job relative">
+              <li key={x.company.en + x.period.en} data-job data-rise className="job relative">
                 <span data-dot className="job-dot absolute -left-8 top-1.5 grid h-4 w-4 place-items-center rounded-full border border-line-strong bg-bg transition-colors duration-500 sm:-left-12 sm:h-6 sm:w-6 ar:-right-8 ar:left-auto ar:sm:-right-12">
                   <span className="h-1.5 w-1.5 rounded-full bg-dim transition-colors duration-500" />
                 </span>
