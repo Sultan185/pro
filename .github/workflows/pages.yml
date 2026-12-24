@@ -27,7 +27,9 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Build
-        run: npm run build
+        # The build downloads the fonts from Google Fonts, and that download sometimes fails
+        # (it failed the deploy of 2026-12-13). A second or third try usually passes.
+        run: npm run build || npm run build || npm run build
         env:
           # The site lives under /<repo-name>/ on GitHub Pages.
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
