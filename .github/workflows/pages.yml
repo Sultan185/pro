@@ -32,9 +32,6 @@ jobs:
           # The site lives under /<repo-name>/ on GitHub Pages.
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io
-          # Address of the assistant's worker (assistant/README.md). Set it under Settings ->
-          # Secrets and variables -> Actions -> Variables. Left unset, the site has no assistant.
-          NEXT_PUBLIC_ASSISTANT_URL: ${{ vars.ASSISTANT_URL }}
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,36 +1,29 @@
-import type { Locale } from '@/lib/locale'
-import Nav from './Nav'
-import Hero from './Hero'
-import Work from './Work'
-import Experience from './Experience'
-import Skills from './Skills'
-import Contact from './Contact'
-import AssistantButton from './AssistantButton'
+import Nav from '@/components/Nav'
+import Hero from '@/components/Hero'
+import Statement from '@/components/Statement'
+import Marquee from '@/components/Marquee'
+import Projects from '@/components/Projects'
+import Experience from '@/components/Experience'
+import Skills from '@/components/Skills'
+import Contact from '@/components/Contact'
+import Motion from '@/components/Motion'
 
-/** The address of the assistant's worker (assistant/README.md). Without it the site has no assistant. */
-const assistant = process.env.NEXT_PUBLIC_ASSISTANT_URL
-
-/**
- * The one page of the site, in the language of the layout that renders it.
- *
- * Everything here is plain HTML made at build time. Only the bar (its phone menu) and the
- * assistant button run in the browser, so a phone has almost nothing to execute.
- *
- * data-ctx on a section, project or job names what the visitor is looking at; the assistant
- * reads it when it is opened (components/Assistant.tsx).
- */
-export default function Home({ locale }: { locale: Locale }) {
+/** The one page of the site. Its language comes from the layout it is rendered in. */
+export default function Home() {
   return (
-    <>
-      <Nav locale={locale} />
-      <main>
-        <Hero locale={locale} />
-        <Work locale={locale} />
-        <Experience locale={locale} />
-        <Skills locale={locale} />
-        <Contact locale={locale} lifted={Boolean(assistant)} />
-      </main>
-      {assistant && <AssistantButton locale={locale} endpoint={assistant} />}
-    </>
+    <main className="relative">
+      <Nav />
+      {/* The hero is sticky; this sheet slides up over it as the hero recedes. */}
+      <Hero />
+      <div className="sheet relative z-10 bg-bg">
+        <Statement />
+        <Marquee />
+        <Projects />
+        <Experience />
+        <Skills />
+        <Contact />
+      </div>
+      <Motion />
+    </main>
   )
 }

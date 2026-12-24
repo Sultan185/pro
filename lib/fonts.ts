@@ -1,6 +1,7 @@
-import localFont from 'next/font/local'
+import { Inter, Sora, JetBrains_Mono } from 'next/font/google'
 
-// The English page loads the Latin file only (see fonts-ar.ts for the Arabic page).
-const latin = localFont({ src: '../app/fonts/alexandria-latin.woff2', weight: '100 900', variable: '--font-latin', display: 'swap' })
+const sora = Sora({ subsets: ['latin'], variable: '--font-display', weight: ['400', '500', '600'], display: 'swap' })
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' })
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', weight: ['400', '500'], display: 'swap' })
 
-export const fonts = latin.variable
+export const fonts = `${sora.variable} ${inter.variable} ${mono.variable}`
