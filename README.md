@@ -1,6 +1,6 @@
 # Mohamed Ashraf Sultan · Portfolio
 
-Personal portfolio for a Full-Stack Developer (Laravel, React, Salla ecosystem). Static site built with Next.js 14 (app router, `output: 'export'`), Tailwind CSS and GSAP. Available in English (`/`) and Arabic (`/ar`, right-to-left).
+Personal portfolio for a Full-Stack Developer (Laravel, React, Salla ecosystem). Static site built with Next.js 14 (app router, `output: 'export'`), Tailwind CSS and GSAP. Arabic (right-to-left) is the default language at `/`; English is at `/en`.
 
 ## Stack
 
@@ -47,8 +47,10 @@ The site is two static pages with the same components and different text:
 
 | URL | Language | Root layout |
 | --- | --- | --- |
-| `/` | English, left-to-right | `app/(en)/layout.tsx` |
-| `/ar` | Arabic, right-to-left | `app/(ar)/layout.tsx` |
+| `/` | Arabic, right-to-left (the default) | `app/(ar)/layout.tsx` |
+| `/en` | English, left-to-right | `app/(en)/layout.tsx` |
+
+Arabic used to live at `/ar`. `public/ar.html` sends old links to the root.
 
 - Each language has its own root layout, so `<html lang dir>`, the title, the description and the `hreflang` links are correct in the exported HTML. The switch in the nav is a plain link between the two pages.
 - Every visible text is a `{ en, ar }` pair. Components read the page language with `useLocale()` and pick a side with `t()`: `t(profile.role)`.
@@ -61,8 +63,8 @@ The site is two static pages with the same components and different text:
 
 ```
 app/
-  (en)/            root layout, page and error boundary for /
-  (ar)/            root layout, page and error boundary for /ar
+  (ar)/            root layout, page and error boundary for /
+  (en)/            root layout and error boundary; en/page.tsx is /en
   globals.css      tokens, utilities, initial states gated on html.js, Arabic rules
 components/
   Document.tsx     <html>, boot script, JSON-LD, Preloader, SmoothScroll, Cursor
@@ -124,7 +126,7 @@ The script stops if a font failed to download or if the CV no longer fits on two
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # static site in ./out: index.html (English) and ar.html (Arabic)
+npm run build    # static site in ./out: index.html (Arabic) and en.html (English)
 ```
 
 The build downloads the fonts from Google Fonts, so it needs network access.

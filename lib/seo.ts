@@ -19,7 +19,7 @@ export function buildMetadata(locale: Locale): Metadata {
     // Tells search engines the two pages are the same content in different languages.
     alternates: {
       canonical: asset(pathOf(locale)),
-      languages: { en: asset(pathOf('en')), ar: asset(pathOf('ar')), 'x-default': asset(pathOf('en')) },
+      languages: { ar: asset(pathOf('ar')), en: asset(pathOf('en')), 'x-default': asset(pathOf('ar')) },
     },
     openGraph: {
       type: 'website',
