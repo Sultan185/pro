@@ -1,45 +1,21 @@
 # Mohamed Ashraf Sultan · Portfolio
 
-Personal portfolio for a Full-Stack Developer (Laravel, React, Salla ecosystem). Static site built with Next.js 14 (app router, `output: 'export'`), Tailwind CSS and GSAP. Available in English (`/`) and Arabic (`/ar`, right-to-left).
+A one-page portfolio for a Full-Stack Developer (Laravel, React, multi-tenant SaaS). Arabic is the default language, English is at `/en`. It is a static site built with Next.js 14 (`output: 'export'`) and Tailwind CSS: every page is plain HTML made at build time.
 
-## Stack
+Live at <https://sultan185.github.io/pro/>.
 
-- **Next.js 14 / React 18 / TypeScript** – static export, no server needed
-- **Tailwind CSS** – design tokens live in `tailwind.config.js`
-- **GSAP 3** with **ScrollTrigger** and **SplitText**, wired through `@gsap/react` (`useGSAP`) and `gsap.matchMedia()`
-- **Lenis** – smooth scrolling driven by the GSAP ticker
-- **next/font** – Sora (display), Inter (body), JetBrains Mono (labels), plus IBM Plex Sans Arabic on the Arabic page, self-hosted at build time
+## What is on the page
 
-## Motion system
-
-| Piece | Technique |
+| Section | What it shows |
 | --- | --- |
-| Preloader | Timeline: letter stagger, 000→100 counter, two-layer curtain lift, then hands over to the hero via `lib/intro.ts` |
-| Hero | Paused intro timeline (SplitText chars, clip-path portrait reveal, scale settle), pointer parallax on `data-depth` layers with `quickTo`, 3D portrait tilt |
-| Hero → content | Hero is `position: sticky`; it scales, blurs and dims on scrub while the content sheet slides over it |
-| Statement | SplitText words, opacity scrubbed to scroll so the paragraph lights up as you read |
-| Stats | Count-up tweens triggered once on enter |
-| Marquee | Two counter-moving loops. With a mouse, `timeScale`, direction and `skewX` follow `ScrollTrigger.getVelocity()`; on touch screens it is a plain CSS loop |
-| Projects | Desktop: pinned section, horizontal track on scrub, per-panel `containerAnimation` triggers (image drift, copy stagger, scale-in), live counter and progress bar. Phones and tablets: a stacked list with the CSS entrance. The single-row layout is behind the `hscroll:` Tailwind variant, which only applies while the pin is running (`data-hscroll` on the section); otherwise the projects are a two-column grid |
-| Experience | Rail drawn on scrub, per-role timelines, `toggleClass` highlights the active role |
-| Skills | `ScrollTrigger.batch` 3D flip-in, random-order chip stagger, pointer spotlight |
-| Contact | Scrubbed giant outline type, SplitText chars, magnetic buttons |
-| Nav | Scroll progress (a CSS scroll timeline where supported), hide on scroll down, active link via `toggleClass` |
+| Hero | Name, role, one sentence, the current job, and four numbers |
+| Work | Four featured projects with a screenshot and what I did, then the other projects as a short list |
+| Experience | Jobs, newest first, three lines each |
+| Skills | Five groups of skills, education and languages |
+| Contact | WhatsApp, email, phone, LinkedIn, GitHub and the CV |
+| Assistant (optional) | A button that opens an AI assistant which answers questions about the work. See [assistant/README.md](assistant/README.md) |
 
-Rules the code follows: every animation lives inside `useGSAP` (automatic cleanup), responsive and reduced-motion variants go through `gsap.matchMedia()`, SplitText uses `autoSplit` + `onSplit` so text re-splits after font load and resize, and pointer effects use `gsap.quickTo` instead of React state.
-
-### Phones and tablets
-
-Below 1024px the page keeps its look but hands the motion to the browser, so a slow phone is not asked to run script on every frame. The table above describes the desktop version; this is what changes:
-
-- **No preloader and no scripted hero intro.** The hero is readable at the first paint and eases in with CSS (`[data-hero-in]`). The headline and the paragraph under it do not animate at all, because one of them is the largest paint.
-- **Entrances are CSS.** One `IntersectionObserver` in `Motion.tsx` adds `.is-in` to `[data-reveal]` and `[data-rise]` elements as they arrive, and the `rise` animation in `globals.css` does the rest. `[data-rise]` marks what has its own choreography on desktop (split headlines, project panels, skill cards, roles, stats).
-- **Scroll-linked pieces use CSS scroll timelines** where the browser supports them: the nav progress bar, the experience rail and the giant footer words. GSAP drives them otherwise.
-- **Loops pause off screen.** The availability dot, the portrait rings, the scroll cue and the marquee are CSS animations, and `lib/offscreen.ts` pauses them once their section is scrolled away.
-- **Nothing expensive to paint.** No blur filters or backdrop blur, and project images are not separate layers outside the desktop row.
-- **The portrait is not downloaded below 640px**, where it is hidden.
-
-When changing an animation, check both versions: a tween added inside a `MOTION` block runs on phones too.
+The page is built to be light on phones. Only two things run in the browser: the phone menu in the top bar and the assistant button. There is no animation library, no preloader and no scroll scripting. The reading-progress line under the bar is a CSS scroll timeline, and everything respects `prefers-reduced-motion`.
 
 ## Languages
 
@@ -47,90 +23,112 @@ The site is two static pages with the same components and different text:
 
 | URL | Language | Root layout |
 | --- | --- | --- |
-| `/` | English, left-to-right | `app/(en)/layout.tsx` |
-| `/ar` | Arabic, right-to-left | `app/(ar)/layout.tsx` |
+| `/` | Arabic, right-to-left | `app/(ar)/layout.tsx` |
+| `/en` | English, left-to-right | `app/(en)/layout.tsx` |
 
-- Each language has its own root layout, so `<html lang dir>`, the title, the description and the `hreflang` links are correct in the exported HTML. The switch in the nav is a plain link between the two pages.
-- Every visible text is a `{ en, ar }` pair. Components read the page language with `useLocale()` and pick a side with `t()`: `t(profile.role)`.
-- Mirroring uses the `ar:` Tailwind variant (defined in `tailwind.config.js`), for example `pl-8 ar:pl-0 ar:pr-8`. Tailwind's own `rtl:` variant is avoided because it depends on `:where()`, which the older browsers in the browserslist do not support.
-- Arabic letters join up, so Arabic headlines animate word by word instead of letter by letter, and letter-spacing is reset on the Arabic page.
-- The marquee and the horizontal project track keep their left-to-right travel in both languages; only the text inside them follows the page direction.
-- Emails, phone numbers and counters carry `dir="ltr"` so they never reorder inside Arabic text.
+- Each language has its own root layout, so `<html lang dir>`, the title, the description and the `hreflang` links are correct in the exported HTML. The switch in the top bar is a plain link between the two pages.
+- Arabic used to live at `/ar`. `public/ar.html` sends old links to the root.
+- Every visible text is an `{ ar, en }` pair. A component takes `locale` and picks a side: `const t = pick(locale)`, then `t(profile.role)`.
+- Mirroring uses the `ar:` and `en:` Tailwind variants defined in `tailwind.config.js`, for example `en:right-4 ar:left-4`. Tailwind's own `rtl:` variant is avoided because it depends on `:where()`, which the older phones in the browserslist drop.
+- Product, company and technology names stay in Latin script in both languages. Inside Arabic text they are wrapped in `<bdi>` or carry `dir="ltr"`, so names, phone numbers and addresses never reorder.
+- Arabic text is never smaller than 14px, has no letter-spacing and sits on a taller line height than English.
 
 ## Structure
 
 ```
 app/
-  (en)/            root layout, page and error boundary for /
-  (ar)/            root layout, page and error boundary for /ar
-  globals.css      tokens, utilities, initial states gated on html.js, Arabic rules
+  (ar)/            root layout, page and error screen for /
+  (en)/            root layout and error screen; en/page.tsx is /en
+  profile.json/    writes out/profile.json, the facts the assistant answers from
+  fonts/           Alexandria (Arabic and Latin files)
+  globals.css      palette, the few shared classes, the three small animations
 components/
-  Document.tsx     <html>, boot script, JSON-LD, Preloader, SmoothScroll, Cursor
-  Home.tsx         sticky hero + content sheet
-  Preloader.tsx    intro timeline (skipped on phones and tablets, repeat visits and reduced motion)
-  Nav.tsx  Hero.tsx  Statement.tsx  Marquee.tsx
-  Projects.tsx     pinned horizontal scroll
-  Experience.tsx  Skills.tsx  Contact.tsx
-  Motion.tsx       page-wide primitives: [data-split], [data-reveal], [data-rise], [data-magnetic]
-  SmoothScroll.tsx Lenis integration
-  Cursor.tsx       custom cursor (fine pointers only)
-  Accent.tsx       headline with its middle part in the accent colour
+  Document.tsx     <html> and the JSON-LD for search engines
+  Home.tsx         the page: sections in order, plus the assistant button when it is turned on
+  Nav.tsx          top bar, language switch, phone menu
+  Hero.tsx  Work.tsx  Experience.tsx  Skills.tsx  Contact.tsx
+  Out.tsx          the arrow on links that leave the site
+  AssistantButton.tsx   the floating button; loads the panel on first use
+  Assistant.tsx    the panel itself, downloaded only when someone opens it
+  ErrorScreen.tsx  shown if the page fails to load
 lib/
-  data.ts          content: profile, stats, projects, experience, skills (both languages)
-  ui.ts            interface copy: nav, headings, buttons, page description (both languages)
+  data.ts          the facts: profile, numbers, projects, experience, skills (both languages)
+  ui.ts            interface text: headings, buttons, page description (both languages)
+  knowledge.ts     turns data.ts into profile.json
   locale.ts        Locale and Text types, direction and path of each language
-  i18n.tsx         LocaleProvider and the useLocale() hook
   seo.ts           metadata, hreflang and JSON-LD per language
-  fonts.ts  fonts-ar.ts   font stacks for the English and the Arabic page
-  gsap.ts          plugin registration, defaults, media-query constants
-  intro.ts         preloader → hero handoff, and what counts as a phone or tablet
-  offscreen.ts     pauses looping animations while their section is off screen
-  lenis.ts         shared Lenis instance
+  fonts.ts  fonts-ar.ts   font files loaded by the English and the Arabic page
+assistant/         the Cloudflare Worker behind the assistant (its own package and README)
 cv/
   cv-ar.html       source of the Arabic CV
   build.py         prints it to public/Mohamed_Ashraf_Sultan_CV_AR.pdf
 public/
-  projects/*.webp  project screenshots (1200×750)
-  profile.webp     portrait used by the page (1000px, made from profile.jpeg)
-  profile.jpeg     original portrait, kept as the source
-  favicon.svg
+  projects/*.webp         project screenshots (1200×750)
+  projects/thumbs/*.webp  small copies (480×300) for the list of other work
+  profile-640.webp  profile-160.webp   portrait, made from profile.jpeg
   Mohamed_Ashraf_Sultan_CV.pdf  Mohamed_Ashraf_Sultan_CV_AR.pdf
+  ar.html          redirect for the old /ar address
 ```
 
 ## Editing content
 
-Facts about you and your work are in `lib/data.ts`; headings, buttons and other interface copy are in `lib/ui.ts`. Each text is written once per language:
+The facts are in `lib/data.ts` and follow the CV. When the CV changes, change `data.ts`, the two CV files and nothing else: the page, the search-engine data and the assistant all read from it.
+
+Interface text (headings, buttons) is in `lib/ui.ts`. Each text is written once per language, and TypeScript reports one that is missing a language:
 
 ```ts
-kicker: { en: 'Premium perfume e-commerce', ar: 'متجر إلكتروني للعطور الفاخرة' },
+summary: { ar: 'متجر عطور بصفحة دفع واحدة…', en: 'A perfume store with a single-page checkout…' },
 ```
 
-TypeScript reports any text that is missing a language. Product, company and technology names stay in Latin script in both languages.
-
-To add a project, append an entry to `projects` and drop a 1200×750 WebP screenshot in `public/projects/`. Set `featured: true` to give it a larger card.
-
-## Arabic CV
-
-Each page offers the CV in its own language. The Arabic one is written in `cv/cv-ar.html` and printed to PDF with headless Chromium:
+To add a project, append an entry to `projects`, put a 1200×750 WebP screenshot in `public/projects/`, and make its small copy:
 
 ```bash
-python3 cv/build.py    # needs Chromium or Chrome, pypdf and network access for the fonts
+magick public/projects/name.webp -resize 480x300 -quality 74 -define webp:method=6 public/projects/thumbs/name.webp
 ```
 
-The script stops if a font failed to download or if the CV no longer fits on two pages. The CV uses no vowel marks and no optional ligatures: both come out scrambled when text is copied from the PDF, which is how recruiting software reads it.
+Set `featured: true` and add `points` to show it among the large ones.
 
-## Develop / build
+## Design
+
+- **Colours** are CSS variables at the top of `app/globals.css`: paper, ink, one deep green (`--brand`) and an orange (`--signal`) used only for what is happening now. Change them there and the whole site follows.
+- **Type** is Alexandria, one variable font drawn for Arabic and Latin together (SIL Open Font License). The two files are in `app/fonts/`, so a build needs no network. The English page loads the Latin file only.
+
+## CVs
+
+Each page links to the CV in its own language.
+
+- **English:** `public/Mohamed_Ashraf_Sultan_CV.pdf`. Replace the file to update it.
+- **Arabic:** written in `cv/cv-ar.html` and printed to PDF with headless Chromium:
+
+  ```bash
+  python3 cv/build.py    # needs Chromium or Chrome, pypdf, and network access for the CV's fonts
+  ```
+
+  The script stops if a font failed to download or if the CV no longer fits on one page. The CV uses no vowel marks and no optional ligatures: both come out scrambled when text is copied from the PDF, which is how recruiting software reads it.
+
+## Develop and build
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # static site in ./out: index.html (English) and ar.html (Arabic)
+npm run build    # static site in ./out: index.html (Arabic), en.html (English), profile.json
 ```
 
-The build downloads the fonts from Google Fonts, so it needs network access.
+The scripts call Next.js as `node node_modules/next/dist/bin/next` on purpose: the usual `next build` fails when the folder's path contains a colon.
 
-Deploy `out/` to any static host (GitHub Pages, Netlify, Vercel, S3). Update `profile.siteUrl` in `lib/data.ts` to the final domain so Open Graph URLs resolve.
+## Deploy
+
+`out/` works on any static host.
+
+- **GitHub Pages:** `.github/workflows/pages.yml` builds and publishes on every push to `main`. It sets `NEXT_PUBLIC_BASE_PATH` to `/<repository name>` and `NEXT_PUBLIC_SITE_URL` to the GitHub Pages domain.
+- **Cloudflare:** the root `wrangler.jsonc` serves `out/` as static assets.
+
+| Build variable | Meaning |
+| --- | --- |
+| `NEXT_PUBLIC_BASE_PATH` | The folder the site is served from (`/pro` on GitHub Pages, empty at a domain root) |
+| `NEXT_PUBLIC_SITE_URL` | The domain, used for absolute links in the page's metadata |
+| `NEXT_PUBLIC_ASSISTANT_URL` | Address of the assistant's worker. Left unset, the site has no assistant button |
 
 ## Accessibility
 
-Animations are skipped for `prefers-reduced-motion` (on desktop the projects then show as a plain two-column grid instead of the pinned horizontal scroll); initial hidden states are gated on an `html.js` class so content is visible even without JavaScript; the custom cursor only activates on fine-pointer devices; all interactive elements are real links/buttons.
+Every interactive element is a real link or button with a visible keyboard focus. The page works without JavaScript, apart from the phone menu and the assistant. Motion is limited to three small effects, all switched off under `prefers-reduced-motion`. Touch targets are at least 44px.

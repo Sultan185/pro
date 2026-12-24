@@ -2,201 +2,88 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Palette: paper and ink with one deep green, the colour of the Saudi commerce tools this work
+   plugs into. Orange is kept for a single signal: what is happening now. Values are R G B. */
+:root {
+  --paper: 243 245 240;
+  --card: 255 255 255;
+  --ink: 12 26 21;
+  --muted: 74 88 81;
+  --dim: 92 105 99;
+  --brand: 11 93 69;
+  --brand-strong: 7 68 52;
+  --mint: 220 239 229;
+  --signal: 226 92 16;
+  --line: rgb(12 26 21 / 0.12);
+  --line-strong: rgb(12 26 21 / 0.26);
+}
+
 @layer base {
-  :root {
-    color-scheme: dark;
-  }
   html {
-    scroll-behavior: auto;
-    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    /* In-page links stop below the sticky bar. */
+    scroll-padding-top: 4.5rem;
   }
-  /* Nothing may widen the page: on phones a single overflowing element makes the
-     browser lay the whole site out wider than the screen. */
-  html { overflow-x: hidden; }
-  @supports (overflow: clip) {
-    /* clip does not create a scroll container, so sticky and pinning keep working */
-    html, body { overflow-x: clip; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
   body {
-    @apply bg-bg text-fg font-sans antialiased;
-    text-rendering: optimizeLegibility;
+    @apply bg-paper font-sans text-ink antialiased;
+    line-height: 1.6;
   }
-  ::selection {
-    background: rgba(255, 106, 0, 0.35);
-    color: #fff;
-  }
-  ::-webkit-scrollbar { width: 8px; }
-  ::-webkit-scrollbar-track { background: #09090b; }
-  ::-webkit-scrollbar-thumb { background: #2a2a2e; border-radius: 8px; }
-  ::-webkit-scrollbar-thumb:hover { background: #ff6a00; }
-  a, button { -webkit-tap-highlight-color: transparent; }
-  html.has-cursor, html.has-cursor * { cursor: none !important; }
+  /* Arabic sits on a taller rhythm than Latin, and tracking breaks the joins between letters. */
+  html[lang='ar'] body { line-height: 1.8; }
+  html[lang='ar'] * { letter-spacing: 0; }
+  :focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: rgb(var(--brand)); color: rgb(var(--paper)); }
 }
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-wrap px-5 sm:px-8; }
-  .section { @apply relative py-24 sm:py-32; }
-  .eyebrow { @apply inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-primary; }
-  .eyebrow::before { content: ''; @apply h-px w-6 bg-primary; }
-  .h2 { @apply font-display text-[clamp(2rem,5vw,3.75rem)] font-semibold leading-[1.02] tracking-tightest; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-all duration-300 ease-out; }
-  .btn-primary { @apply btn bg-primary text-black hover:bg-primary-soft hover:shadow-glow; }
-  .btn-ghost { @apply btn border border-line-strong text-fg hover:border-fg hover:bg-white/5; }
-  .card { @apply relative rounded-2xl border border-line bg-surface shadow-card; }
-  .line-mask { @apply overflow-hidden; }
-  .min-h-hero { min-height: 100vh; min-height: 100svh; }
-  @media (min-width: 1024px) { .min-h-hero { min-height: 0; } .h-hero { height: 100vh; height: 100svh; min-height: 640px; } }
-  .sheet { border-radius: 2.25rem 2.25rem 0 0; box-shadow: 0 -40px 90px -30px rgba(0,0,0,0.9), 0 -1px 0 0 rgba(255,255,255,0.08); }
-  .nav-link { @apply relative text-sm text-muted transition-colors duration-300 hover:text-fg; }
-  .nav-link::after { content: ''; @apply absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-0 bg-primary transition-transform duration-500 ease-out; }
-  .nav-link.is-active { @apply text-fg; }
-  .nav-link.is-active::after, .nav-link:hover::after { @apply scale-x-100; }
-  .job.is-active .job-role { @apply text-fg; }
-  .job.is-active .job-dot { @apply border-primary; box-shadow: 0 0 0 6px rgba(255,106,0,0.12); }
-  .job.is-active .job-dot > span { @apply bg-primary; }
-  /* Fill with the page colour and paint the stroke first, so overlapping glyph contours stay hidden. */
-  .outline-text { color: #09090b; -webkit-text-stroke: 2px rgba(255,255,255,0.2); paint-order: stroke fill; }
-  .grid-bg {
-    background-image:
-      linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 20%, transparent 80%);
+  .section { @apply wrap py-16 sm:py-24; }
+
+  .hero-title {
+    font-weight: 800;
+    font-size: clamp(2.1rem, 5.6vw + 0.7rem, 5rem);
+    line-height: 1.32;
   }
+  /* English words are wider than the Arabic ones: a smaller size keeps the headline to two lines on a desktop. */
+  [dir='ltr'] .hero-title { font-size: clamp(2.1rem, 3.6vw + 0.9rem, 3.5rem); line-height: 1.06; letter-spacing: -0.035em; }
+
+  .h2 { @apply text-3xl font-extrabold sm:text-5xl; line-height: 1.35; }
+  [dir='ltr'] .h2 { line-height: 1.1; letter-spacing: -0.03em; }
+
+  .btn { @apply inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors duration-200; }
+  .btn-primary { @apply btn bg-brand text-paper hover:bg-brand-strong; }
+  .btn-quiet { @apply btn border border-line-strong hover:border-ink hover:bg-card; }
+
+  /* A text link: underlined, with the arrow that marks links leaving the site. */
+  .link { @apply inline-flex items-center gap-1.5 font-semibold text-brand underline decoration-brand/30 underline-offset-4 transition-colors hover:decoration-brand; }
+
+  .tag { @apply rounded-lg border border-line bg-card px-3 py-1.5 text-sm; }
+
+  /* Rows of a list: a rule above each one. */
+  .row { @apply border-t border-line; }
 }
 
-@layer utilities {
-  .text-balance { text-wrap: balance; }
-  .noise::after {
-    content: none;
-    position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .035;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  .glow-orb {
-    background: radial-gradient(closest-side, rgba(255,106,0,0.35), transparent 70%);
-  }
-  /* A blur filter over a layer this large is costly to raster on phone GPUs, and the
-     gradient is already soft without it. */
-  @media (min-width: 1024px) {
-    .glow-orb { filter: blur(40px); }
-  }
-}
-
-/* Initial hidden states so nothing flashes before GSAP takes over.
-   Gated on html.js (set by an inline script in Document.tsx) so content is
-   never stuck invisible if JavaScript fails, and skipped for reduced motion. */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  html.js [data-reveal] { opacity: 0; transform: translateY(28px); }
-}
-/* Phones and tablets: entrances are plain CSS, started by a single IntersectionObserver
-   (Motion.tsx). They run on the compositor, so they stay smooth while the page is busy,
-   and no script runs per frame. [data-rise] marks what has its own choreography on desktop. */
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  html.js :is([data-reveal], [data-rise]) { opacity: 0; }
-  html.js :is([data-reveal], [data-rise]).is-in {
-    opacity: 1;
-    animation: rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    animation-delay: var(--rise-delay, 0ms);
-  }
-}
-@keyframes rise { from { opacity: 0; transform: translateY(22px); } }
-/* The scripted hero intro (preloader, split headline) is desktop only, so only there
-   does the hero start hidden. */
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  html.js [data-hero-fade] { opacity: 0; }
-}
-/* Phones and tablets: the hero is readable at first paint and eases in with plain CSS.
-   Nothing here waits for JavaScript. */
-@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  [data-hero-in] {
-    animation: hero-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    animation-delay: calc(var(--i, 0) * 70ms);
-  }
-}
-@keyframes hero-in { from { opacity: 0; transform: translateY(14px); } }
-
-/* ---- Loops that run on the compositor. A scripted loop costs a main-thread frame
-   60 times a second for as long as the page is open, even while it is off screen. */
-@keyframes orbit { to { transform: rotate(360deg); } }
-@keyframes cue { to { transform: translateY(8px); } }
-@keyframes marquee { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: no-preference) {
-  .orbit { animation: orbit 45s linear infinite; }
-  .orbit-slow { animation: orbit 70s linear infinite reverse; }
-  .scroll-cue { animation: cue 1.1s ease-in-out infinite alternate; }
-}
-/* Touch devices get the plain marquee below; pointer devices get the scroll-reactive
-   one built in Marquee.tsx. The two never run together. */
-@media (prefers-reduced-motion: no-preference) and (pointer: coarse),
-       (prefers-reduced-motion: no-preference) and (pointer: none) {
-  [data-row] { animation: marquee 38s linear infinite; }
-  [data-row="1"] { animation-direction: reverse; }
-}
-/* Loops stop while their section is off screen (lib/offscreen.ts sets the attribute). */
-[data-offscreen] * { animation-play-state: paused !important; }
-
-/* Phones and tablets: what follows the scroll position does so without any script where the
-   browser can do that. The components move these themselves otherwise, and always on desktop.
-   - the giant footer words (Contact.tsx)
-   - the experience rail, drawn as the line 65% down the screen passes over it (Experience.tsx) */
-#contact { --dir: 1; }
-[dir="rtl"] #contact { --dir: -1; }
-@keyframes giant-out { from { transform: translateX(calc(8% * var(--dir))); } to { transform: translateX(calc(-28% * var(--dir))); } }
-@keyframes giant-back { from { transform: translateX(calc(-28% * var(--dir))); } to { transform: translateX(calc(8% * var(--dir))); } }
-@keyframes rail { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@supports (animation-timeline: view()) {
-  @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-    [data-timeline] { view-timeline: --rail block; view-timeline-inset: 65% 35%; }
-    [data-rail] { animation: rail linear both; animation-timeline: --rail; animation-range: cover; }
-    #contact { view-timeline: --contact block; }
-    [data-giant="1"] { animation: giant-out linear both; animation-timeline: --contact; animation-range: cover; }
-    [data-giant="2"] { animation: giant-back linear both; animation-timeline: --contact; animation-range: cover; }
-  }
-}
-
-/* Reading progress in the nav. Where the browser can tie an animation to scroll position,
-   the bar never touches the main thread; elsewhere Nav.tsx drives it. */
+/* Reading progress under the bar, tied to scroll position by the browser itself.
+   Where that is not supported the line simply stays hidden. */
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+[data-progress] { transform: scaleX(0); }
 @supports (animation-timeline: scroll()) {
-  [data-progress] { animation: progress linear both; animation-timeline: scroll(root block); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-progress] { animation: progress linear both; animation-timeline: scroll(root block); }
+  }
 }
 
-/* The film grain is a full-screen filtered layer: desktop only. */
-@media (min-width: 1024px) and (pointer: fine) {
-  .noise::after { content: ''; }
+/* The one looping animation: the dot beside the current job. */
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot { animation: pulse-dot 2.4s ease-in-out infinite; }
 }
 
-/* Fail open: set when motion code throws or never starts (see lib/safe.ts, Document.tsx). */
-html.no-motion [data-reveal],
-html.no-motion [data-rise],
-html.no-motion [data-hero-fade],
-html.no-motion [data-panel],
-html.no-motion [data-skill],
-html.no-motion [data-job-part],
-html.no-motion [data-dot],
-html.no-motion h1 *,
-html.no-motion h2 *,
-html.no-motion header {
-  opacity: 1 !important;
-  transform: none !important;
-  visibility: visible !important;
-  clip-path: none !important;
+/* Assistant panel (loaded on demand, see components/Assistant.tsx). */
+@keyframes sheet-in { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .assistant-panel { animation: sheet-in 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 }
-
-/* ---- Arabic page (html lang="ar" dir="rtl"). Layout mirroring is done with ar: utilities. */
-/* Letter-spacing pulls joined Arabic letters apart. */
-html[lang="ar"] *,
-html[lang="ar"] *::before,
-html[lang="ar"] *::after { letter-spacing: 0; }
-/* Arabic is taller than Latin display type: tight leading clips dots and tails in masked lines. */
-html[lang="ar"] h1,
-html[lang="ar"] h2,
-html[lang="ar"] h3 { line-height: 1.3; }
-html[lang="ar"] [data-giant] { line-height: 1.25; }
-/* Arabic is hard to read at the 11px used for Latin labels. */
-html[lang="ar"] .eyebrow { font-size: 13px; }
-[dir="rtl"] .nav-link::after { transform-origin: right; }
-
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-.lenis.lenis-stopped { overflow: hidden; }

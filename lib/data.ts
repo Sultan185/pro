@@ -1,453 +1,374 @@
-import type { LucideIcon } from 'lucide-react'
-import {
-  Server,
-  MonitorSmartphone,
-  ShoppingBag,
-  Database,
-  CreditCard,
-  Cloud,
-} from 'lucide-react'
 import type { Text } from './locale'
 
 /** Public files live under the base path on GitHub Pages and at the root elsewhere. */
 export const asset = (path: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${path}`
 
-// Anything a visitor reads is a { en, ar } pair. Product, company and technology
-// names stay in Latin script in both languages.
+// Facts about the person and the work. They follow the CV: when the CV changes, change them here.
+// Anything a visitor reads is an { ar, en } pair. Product, company and technology names stay in
+// Latin script in both languages.
 
 export const profile = {
-  name: { en: 'Mohamed Ashraf Sultan', ar: 'محمد أشرف سلطان' } as Text,
-  firstName: { en: 'Mohamed', ar: 'محمد' } as Text,
-  role: { en: 'Full-Stack Developer', ar: 'مطوّر Full-Stack' } as Text,
-  tagline: { en: 'Laravel, React & the Salla ecosystem', ar: 'Laravel و React ومنظومة سلة' } as Text,
-  location: { en: 'Menoufia, Egypt', ar: 'المنوفية، مصر' } as Text,
-  availability: { en: 'Open to remote roles · KSA & GCC', ar: 'متاح للعمل عن بُعد · السعودية ودول الخليج' } as Text,
+  name: { ar: 'محمد أشرف سلطان', en: 'Mohamed Ashraf Sultan' } as Text,
+  shortName: { ar: 'محمد سلطان', en: 'Mohamed Sultan' } as Text,
+  role: { ar: 'مطوّر Full-Stack', en: 'Full-Stack Developer' } as Text,
+  location: { ar: 'القاهرة، مصر', en: 'Cairo, Egypt' } as Text,
+  availability: { ar: 'متاح لفرص عمل عن بُعد', en: 'Open to remote roles' } as Text,
+  headline: {
+    ar: ['أبني منتجات SaaS', 'وأشغّلها في الإنتاج.'],
+    en: ['I build SaaS products', 'and run them in production.'],
+  } as Text<[string, string]>,
+  intro: {
+    ar: 'أكثر من 3 سنوات مع Laravel و React، من مخطط قاعدة البيانات إلى الواجهة: أنظمة متعددة المستأجرين، REST APIs، وربط بوابات الدفع.',
+    en: '3+ years with Laravel and React, from database schema to deployed UI: multi-tenant systems, REST APIs and payment integrations.',
+  } as Text,
+  /** The current job, shown in the hero. */
+  now: {
+    title: { ar: 'مهندس Full-Stack في GrowthStack', en: 'Full-Stack Engineer at GrowthStack' } as Text,
+    since: { ar: 'منذ مارس 2026', en: 'since March 2026' } as Text,
+    products: ['azz', 'collectly'],
+  },
   email: 'mohamedsoltan1852@gmail.com',
   phone: '+20 10 9979 3552',
   phoneHref: 'tel:+201099793552',
   whatsapp: 'https://wa.me/201099793552',
   github: 'https://github.com/Sultan185',
-  linkedin: 'https://linkedin.com/in/mohamed-soltan-36551a21a',
+  linkedin: 'https://linkedin.com/in/mohamed-sultan-dev',
   // The Arabic file is printed from cv/cv-ar.html (python3 cv/build.py).
-  cv: { en: asset('/Mohamed_Ashraf_Sultan_CV.pdf'), ar: asset('/Mohamed_Ashraf_Sultan_CV_AR.pdf') } as Text,
+  cv: { ar: asset('/Mohamed_Ashraf_Sultan_CV_AR.pdf'), en: asset('/Mohamed_Ashraf_Sultan_CV.pdf') } as Text,
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mohamed-sultan.mohamedsoltan1852.workers.dev',
-  // 1000px WebP made from profile.jpeg (magick profile.jpeg -resize 1000x1000 -quality 78 profile.webp).
-  photo: asset('/profile.webp'),
-  intro: {
-    en: 'I design and ship multi-tenant SaaS products that hold up under real load: idempotent webhook pipelines, tuned MySQL schemas and payment flows that reconcile to the cent. My work runs in production across 1,000+ live merchant stores.',
-    ar: 'أصمّم وأطلق منتجات SaaS متعددة المستأجرين تصمد تحت الضغط الحقيقي: مسارات Webhook لا تتكرر أحداثها، ومخططات MySQL مضبوطة الأداء، ومسارات دفع تتطابق حتى آخر هللة. أعمالي تعمل اليوم في أكثر من 1,000 متجر نشط.',
-  } as Text,
+  // Made from profile.jpeg: magick profile.jpeg -resize 640x640 -quality 80 profile-640.webp (and 160).
+  photo: { small: asset('/profile-160.webp'), large: asset('/profile-640.webp') },
 }
 
-export const stats: { value: number; suffix: string; label: Text }[] = [
-  { value: 3, suffix: '+', label: { en: 'Years shipping production code', ar: 'سنوات في بناء أنظمة تعمل فعليًا' } },
-  { value: 1000, suffix: '+', label: { en: 'Live merchant stores served', ar: 'متجر نشط يعمل بمنتجاتي' } },
-  { value: 35, suffix: '%', label: { en: 'Faster API response times', ar: 'استجابة أسرع للـ API' } },
-  { value: 40, suffix: '%', label: { en: 'Lower query latency', ar: 'زمن أقل لتنفيذ الاستعلامات' } },
+/**
+ * Numbers shown under the hero. Arabic writes the plus sign first (+3), English last (3+).
+ * Each value is printed left to right exactly as written here.
+ */
+export const proof: { value: Text; label: Text }[] = [
+  { value: { ar: '+3', en: '3+' }, label: { ar: 'سنوات خبرة في أنظمة تعمل فعليًا', en: 'years shipping production code' } },
+  { value: { ar: '+1,000', en: '1,000+' }, label: { ar: 'متجر نشط يعمل عليه Azz', en: 'live stores running Azz' } },
+  { value: { ar: '35%', en: '35%' }, label: { ar: 'استجابة أسرع للـ API', en: 'faster API responses' } },
+  { value: { ar: '40%', en: '40%' }, label: { ar: 'زمن أقل للاستعلامات', en: 'lower query latency' } },
 ]
 
 export type Project = {
   slug: string
   name: string
-  kicker: Text
-  description: Text
-  highlights: Text<string[]>
-  tags: string[]
+  /** What the product is, in one line. */
+  summary: Text
+  /** Who it was built for and when. */
+  context: Text
+  /** What I did. Two short lines at most; featured projects only. */
+  points?: Text<string[]>
+  stack: string[]
   url: string
+  /** The address as shown on the link. */
+  host: string
+  /** 1200×750 screenshot in public/projects. A 480×300 copy with the same name sits in projects/thumbs. */
   image: string
-  year: string
+  /** Featured projects get the large screenshot and the points; the rest are listed with a thumbnail. */
   featured?: boolean
-  accent: string
 }
+
+/** The small copy of a project screenshot, used in the list of other work. */
+export const thumbOf = (project: Project) => project.image.replace('/projects/', '/projects/thumbs/')
 
 export const projects: Project[] = [
   {
     slug: 'azz',
     name: 'Azz',
-    kicker: { en: 'Salla App Store · Conversion SaaS', ar: 'متجر تطبيقات سلة · منصة SaaS لزيادة المبيعات' },
-    description: {
-      en: 'Social-proof and conversion widgets for Salla merchants. Customers leave voice, photo or video reviews after delivery; the app injects lightweight widgets, live sales notifications and review strips into the storefront.',
-      ar: 'أدوات للإثبات الاجتماعي وزيادة المبيعات لتجّار سلة. يترك العملاء تقييمات صوتية أو بالصور أو بالفيديو بعد استلام الطلب، ويضيف التطبيق إلى واجهة المتجر عناصر خفيفة وإشعارات مبيعات حيّة وشرائط للتقييمات.',
+    summary: {
+      ar: 'تطبيق سلة يحوّل تقييمات العملاء إلى إثبات اجتماعي داخل واجهة المتجر.',
+      en: 'A Salla app that turns customer reviews into social proof on the storefront.',
     },
-    highlights: {
-      en: [
-        'Multi-tenant Laravel backend with idempotent, webhook-driven sync against Salla APIs',
-        'Async media pipeline on AWS S3 with signed uploads and duplicate-event protection',
-        'Script injection tuned to add zero layout shift across 1,000+ active stores',
-      ],
-      ar: [
-        'نظام Laravel خلفي متعدد المستأجرين مع مزامنة عبر الـ Webhooks لا تتكرر أحداثها مع واجهات سلة البرمجية',
-        'معالجة غير متزامنة للوسائط على AWS S3 مع روابط رفع موقّعة وحماية من تكرار الأحداث',
-        'حقن سكربتات مضبوط بحيث لا يسبب أي إزاحة في تخطيط الصفحة عبر أكثر من 1,000 متجر نشط',
-      ],
+    context: { ar: 'بنيته وأطلقته في GrowthStack عام 2026، وأتولى إصداراته وصيانته.', en: 'Built and launched at GrowthStack in 2026. I own its releases and maintenance.' },
+    points: {
+      ar: ['عناصر لحظية في واجهة المتجر بلا أي إزاحة في تخطيط الصفحة', 'معالجة غير متزامنة للوسائط على AWS S3، و Webhooks مؤمّنة لا تتكرر أحداثها'],
+      en: ['Real-time storefront widgets with no layout shift', 'Asynchronous media pipeline on AWS S3, with secured webhooks that never double-fire'],
     },
-    tags: ['Laravel', 'Inertia', 'React', 'Salla APIs', 'AWS S3', 'GSAP'],
+    stack: ['Laravel', 'Inertia.js', 'React', 'Salla APIs', 'AWS S3'],
     url: 'https://useazz.com/',
+    host: 'useazz.com',
     image: asset('/projects/azz.webp'),
-    year: '2026',
     featured: true,
-    accent: '#7d40e4',
   },
   {
-    slug: 'ansheta',
-    name: 'Ansheta',
-    kicker: { en: 'EdTech · Interactive classroom platform', ar: 'تقنيات التعليم · منصة صفّية تفاعلية' },
-    description: {
-      en: 'A teacher workspace that turns a lesson into an experience. Teachers design activities in stages, add questions by hand or import them from JSON, then run team competitions, escape rooms and letter challenges that students join through a link or QR code.',
-      ar: 'مساحة عمل للمعلّم تحوّل الدرس إلى تجربة. يصمّم المعلّمون الأنشطة على مراحل، ويضيفون الأسئلة يدويًا أو يستوردونها من ملف JSON، ثم يديرون مسابقات الفرق وغرف الهروب وتحديات الحروف التي ينضم إليها الطلاب عبر رابط أو رمز QR.',
+    slug: 'collectly',
+    name: 'Collectly',
+    summary: {
+      ar: 'تطبيق سلة لتشغيل طلبات الاستلام من الفرع، من وصول الطلب حتى تسليمه.',
+      en: 'A Salla app that runs store-pickup orders, from the moment an order arrives until it is handed over.',
     },
-    highlights: {
-      en: [
-        'Laravel + Inertia/React with an Arabic-first bilingual UI, dark mode and a content-readiness dashboard',
-        'Live game sessions with instant scoring, team leaderboards and multiple game modes',
-        'Teacher analytics across activities, questions, teams and sessions; subscriptions via the Zid store',
-      ],
-      ar: [
-        'Laravel مع Inertia/React بواجهة ثنائية اللغة تبدأ بالعربية، ووضع داكن ولوحة لمتابعة جاهزية المحتوى',
-        'جلسات لعب مباشرة مع احتساب فوري للنقاط ولوحات ترتيب للفرق وأنماط لعب متعددة',
-        'تحليلات للمعلّم تشمل الأنشطة والأسئلة والفرق والجلسات، والاشتراكات عبر متجر زد',
-      ],
-    },
-    tags: ['Laravel', 'Inertia', 'React', 'Zid', 'Tailwind CSS'],
-    url: 'https://anshetaapp.com/',
-    image: asset('/projects/ansheta.webp'),
-    year: '2026',
+    context: { ar: 'بنيته في GrowthStack عام 2026، بـ Laravel في الخلفية و React في الواجهة.', en: 'Built at GrowthStack in 2026, with a Laravel backend and a React frontend.' },
+    stack: ['Laravel', 'React', 'Salla APIs'],
+    url: 'https://usecollectly.com/',
+    host: 'usecollectly.com',
+    image: asset('/projects/collectly.webp'),
     featured: true,
-    accent: '#b56de0',
-  },
-  {
-    slug: 'mediflow',
-    name: 'MediFlow Clinics',
-    kicker: { en: 'Healthcare · Clinic booking & management', ar: 'الرعاية الصحية · حجز وإدارة العيادات' },
-    description: {
-      en: 'Clinic management system with public online booking. Patients search doctors by specialty, pick a live slot and get instant confirmation; the clinic side handles patients, e-prescriptions, invoicing and WhatsApp notifications.',
-      ar: 'نظام لإدارة العيادات مع حجز إلكتروني متاح للجميع. يبحث المرضى عن الأطباء حسب التخصص ويختارون موعدًا متاحًا ويحصلون على تأكيد فوري، بينما تدير العيادة ملفات المرضى والوصفات الإلكترونية والفواتير وإشعارات واتساب.',
-    },
-    highlights: {
-      en: [
-        'Laravel 12 with Inertia/React, typed routes and a bilingual, dark-mode interface',
-        'Real-time slot availability engine across doctors, specialties and days',
-        'Patient portal with visit history, e-prescriptions and invoice records',
-      ],
-      ar: [
-        'Laravel 12 مع Inertia/React ومسارات محدّدة الأنواع (Typed Routes) وواجهة ثنائية اللغة بوضع داكن',
-        'محرّك لحظي لتوفّر المواعيد عبر الأطباء والتخصصات والأيام',
-        'بوابة للمريض تضم سجل الزيارات والوصفات الإلكترونية والفواتير',
-      ],
-    },
-    tags: ['Laravel 12', 'Inertia', 'React', 'MySQL', 'WhatsApp API'],
-    url: 'https://clinic.namowsecure.com/',
-    image: asset('/projects/clinic.webp'),
-    year: '2026',
-    featured: true,
-    accent: '#19b5a1',
-  },
-  {
-    slug: 'filein',
-    name: 'Filein',
-    kicker: { en: 'Document archiving SaaS · Saudi market', ar: 'منصة SaaS لأرشفة المستندات · السوق السعودي' },
-    description: {
-      en: 'Electronic archiving platform for companies in Saudi Arabia. OCR-powered search inside scanned documents, custom folder trees and metadata fields, digital signatures and stamps, and team workspaces with granular permissions.',
-      ar: 'منصة أرشفة إلكترونية للشركات في السعودية. بحث داخل المستندات الممسوحة ضوئيًا بتقنية OCR، وهياكل مجلدات وحقول بيانات وصفية مخصّصة، وتوقيعات وأختام رقمية، ومساحات عمل للفرق بصلاحيات دقيقة.',
-    },
-    highlights: {
-      en: [
-        'Multi-tenant access control lists with full audit logging of every operation',
-        'Encrypted storage on AWS S3 with per-transaction barcodes for tracking',
-        'Automated transaction routing that links related documents together',
-      ],
-      ar: [
-        'قوائم تحكّم بالوصول (ACL) متعددة المستأجرين مع سجل تدقيق كامل لكل عملية',
-        'تخزين مشفّر على AWS S3 مع باركود لكل معاملة لتتبّعها',
-        'توجيه آلي للمعاملات يربط المستندات ذات الصلة ببعضها',
-      ],
-    },
-    tags: ['Laravel', 'AWS S3', 'OCR', 'Multi-tenant', 'ACL'],
-    url: 'https://filein.cloud/',
-    image: asset('/projects/filein.webp'),
-    year: '2025 – 2026',
-    accent: '#4f7cf0',
   },
   {
     slug: 'gdawel',
     name: 'Gdawel',
-    kicker: { en: 'Cloud ERP & ZATCA e-invoicing', ar: 'نظام ERP سحابي وفوترة إلكترونية (ZATCA)' },
-    description: {
-      en: 'Multi-tenant ERP and billing system for small and medium businesses, issuing ZATCA-compliant e-invoices (Phase 1 & 2) with accounting, sales, customers and payroll in one place.',
-      ar: 'نظام ERP وفوترة متعدد المستأجرين للمنشآت الصغيرة والمتوسطة، يصدر فواتير إلكترونية متوافقة مع هيئة الزكاة والضريبة والجمارك (المرحلتان الأولى والثانية)، ويجمع المحاسبة والمبيعات والعملاء والرواتب في مكان واحد.',
+    summary: {
+      ar: 'نظام ERP سحابي متعدد المستأجرين مع فوترة إلكترونية متوافقة مع ZATCA.',
+      en: 'A multi-tenant cloud ERP with ZATCA-compliant e-invoicing.',
     },
-    highlights: {
-      en: [
-        'Strict data isolation across diverse business accounts',
-        'MyFatoorah, Tabby and Tamara integrated through asynchronous split-payment flows',
-      ],
-      ar: [
-        'عزل صارم للبيانات بين حسابات الأعمال المختلفة',
-        'ربط ماي فاتورة وتابي وتمارا عبر مسارات غير متزامنة للدفع بالتقسيط',
-      ],
+    context: { ar: 'عملت عليه طوال فترتي في Hash Studio، من 2024 إلى 2026.', en: 'Worked on it throughout my time at Hash Studio, 2024 to 2026.' },
+    points: {
+      ar: ['الفوترة الإلكترونية (ZATCA) وعزل بيانات كل حساب', 'الدفع المقسّم عبر MyFatoorah و Tabby و Tamara'],
+      en: ['ZATCA e-invoicing and data isolation between accounts', 'Split payments through MyFatoorah, Tabby and Tamara'],
     },
-    tags: ['Laravel', 'Vue', 'MySQL', 'ZATCA', 'Payments'],
+    stack: ['Laravel', 'Vue.js', 'MySQL'],
     url: 'https://gdawel.app/',
+    host: 'gdawel.app',
     image: asset('/projects/gdawel.webp'),
-    year: '2025',
-    accent: '#e0a526',
+    featured: true,
+  },
+  {
+    slug: 'filein',
+    name: 'Filein',
+    summary: {
+      ar: 'منصة SaaS لأرشفة مستندات الشركات مع بحث داخل المستندات الممسوحة ضوئيًا.',
+      en: 'A document archiving SaaS for companies, with search inside scanned documents.',
+    },
+    context: { ar: 'بنيته بعقد مع المنصة الرقمية في السعودية، من 2025 إلى 2026.', en: 'Built on contract for Al-Mansa Al-Raqmeya in Saudi Arabia, 2025 to 2026.' },
+    points: {
+      ar: ['صلاحيات وصول وسجل تدقيق لكل عملية', 'تخزين مشفّر وبحث OCR'],
+      en: ['Access control and an audit log of every operation', 'Encrypted storage and OCR search'],
+    },
+    stack: ['Laravel', 'AWS S3', 'OCR'],
+    url: 'https://filein.cloud/',
+    host: 'filein.cloud',
+    image: asset('/projects/filein.webp'),
+    featured: true,
   },
   {
     slug: 'basma',
     name: 'Basma HR',
-    kicker: { en: 'Enterprise HRM · Multi-database tenancy', ar: 'موارد بشرية للمؤسسات · قاعدة بيانات لكل مستأجر' },
-    description: {
-      en: 'HR management platform covering payroll, leave, attendance and performance, with a dedicated database instance per enterprise account and a companion mobile app.',
-      ar: 'منصة لإدارة الموارد البشرية تغطي الرواتب والإجازات والحضور وتقييم الأداء، مع قاعدة بيانات مستقلة لكل حساب مؤسسي وتطبيق جوال مرافق.',
+    summary: {
+      ar: 'موارد بشرية للمؤسسات: قاعدة بيانات مستقلة لكل حساب، و REST API لتطبيقي iOS و Android.',
+      en: 'Enterprise HR: a dedicated database per account and the REST API behind the iOS and Android apps.',
     },
-    highlights: {
-      en: [
-        'Database-per-tenant architecture for isolation and predictable performance',
-        'REST API layer consumed by the iOS and Android apps',
-      ],
-      ar: [
-        'معمارية قاعدة بيانات لكل مستأجر لضمان العزل وأداء يمكن توقّعه',
-        'طبقة REST API تعتمد عليها تطبيقات iOS و Android',
-      ],
-    },
-    tags: ['Laravel', 'Multi-DB tenancy', 'MySQL', 'REST API'],
+    context: { ar: 'Hash Studio', en: 'Hash Studio' },
+    stack: ['Laravel', 'MySQL', 'REST API'],
     url: 'https://pasma.hashstudio.dev',
+    host: 'pasma.hashstudio.dev',
     image: asset('/projects/basma.webp'),
-    year: '2024 – 2025',
-    accent: '#2f3b8f',
+  },
+  {
+    slug: 'ansheta',
+    name: 'Ansheta',
+    summary: {
+      ar: 'منصة صفّية تفاعلية: أنشطة ومسابقات فرق يديرها المعلّم وينضم إليها الطلاب برابط.',
+      en: 'An interactive classroom platform: activities and team competitions that students join by link.',
+    },
+    context: { ar: 'تقنيات التعليم', en: 'EdTech' },
+    stack: ['Laravel', 'Inertia.js', 'React', 'Zid'],
+    url: 'https://anshetaapp.com/',
+    host: 'anshetaapp.com',
+    image: asset('/projects/ansheta.webp'),
+  },
+  {
+    slug: 'mediflow',
+    name: 'MediFlow Clinics',
+    summary: {
+      ar: 'حجز إلكتروني وإدارة عيادات: مواعيد لحظية، وصفات وفواتير، وإشعارات واتساب.',
+      en: 'Online booking and clinic management: live slots, prescriptions, invoices and WhatsApp notifications.',
+    },
+    context: { ar: 'الرعاية الصحية', en: 'Healthcare' },
+    stack: ['Laravel', 'Inertia.js', 'React', 'WhatsApp API'],
+    url: 'https://clinic.namowsecure.com/',
+    host: 'clinic.namowsecure.com',
+    image: asset('/projects/clinic.webp'),
   },
   {
     slug: 'nabil',
     name: 'Nabil.im',
-    kicker: { en: 'Personal brand site & content dashboard', ar: 'موقع شخصي ولوحة لإدارة المحتوى' },
-    description: {
-      en: 'Bilingual personal site backed by a custom Filament dashboard. The owner publishes posts, pages, media and SEO metadata through a draft/publish workflow without touching code.',
-      ar: 'موقع شخصي ثنائي اللغة تديره لوحة تحكم مخصّصة مبنية بـ Filament. ينشر صاحب الموقع المقالات والصفحات والوسائط وبيانات SEO عبر مسار مسودة ثم نشر، دون أن يلمس الكود.',
+    summary: {
+      ar: 'موقع شخصي ثنائي اللغة يديره صاحبه من لوحة Filament دون أن يلمس الكود.',
+      en: 'A bilingual personal site its owner runs from a Filament dashboard, without touching code.',
     },
-    highlights: {
-      en: [
-        'Server-rendered, cache-backed pages with Open Graph, sitemap and RSS',
-        'Rich-text editing, image optimization and role-based access control',
-      ],
-      ar: [
-        'صفحات تُولَّد على الخادم ومدعومة بالتخزين المؤقت، مع Open Graph وخريطة الموقع و RSS',
-        'محرّر نصوص غني وتحسين للصور وتحكّم بالوصول حسب الأدوار',
-      ],
-    },
-    tags: ['Laravel', 'Filament', 'Livewire', 'Tailwind CSS'],
+    context: { ar: 'موقع ولوحة محتوى', en: 'Site and content dashboard' },
+    stack: ['Laravel', 'Filament', 'Livewire'],
     url: 'https://nabil.im/',
+    host: 'nabil.im',
     image: asset('/projects/nabil.webp'),
-    year: '2025',
-    accent: '#ff6a00',
   },
   {
     slug: 'parfum',
     name: 'Parfum',
-    kicker: { en: 'Premium perfume e-commerce', ar: 'متجر إلكتروني للعطور الفاخرة' },
-    description: {
-      en: 'Single-page checkout built with Inertia.js and Laravel, with embedded Tabby and Tamara split-payment widgets for the Saudi market.',
-      ar: 'صفحة دفع واحدة مبنية بـ Inertia.js و Laravel، مع أدوات تابي وتمارا المضمّنة للدفع بالتقسيط في السوق السعودي.',
+    summary: {
+      ar: 'متجر عطور بصفحة دفع واحدة، مع Tabby و Tamara للدفع بالتقسيط.',
+      en: 'A perfume store with a single-page checkout and Tabby and Tamara split payments.',
     },
-    highlights: {
-      en: ['Inertia-driven cart and checkout with server-side validation'],
-      ar: ['سلة وإتمام طلب يعملان عبر Inertia مع تحقق من جهة الخادم'],
-    },
-    tags: ['Laravel', 'Inertia', 'React', 'Tabby', 'Tamara'],
+    context: { ar: 'تجارة إلكترونية', en: 'E-commerce' },
+    stack: ['Laravel', 'Inertia.js', 'React'],
     url: 'https://parfum.sa/',
+    host: 'parfum.sa',
     image: asset('/projects/parfum.webp'),
-    year: '2024',
-    accent: '#c9a45c',
   },
   {
     slug: '2me',
     name: '2ME Sport',
-    kicker: { en: 'Mobile-first sports e-commerce', ar: 'متجر رياضي إلكتروني مصمَّم للجوال أولًا' },
-    description: {
-      en: 'Storefront, catalogue and order management for a sports retailer in Egypt, built on Laravel with a modern JavaScript frontend.',
-      ar: 'واجهة متجر وكتالوج وإدارة طلبات لمتجر مستلزمات رياضية في مصر، مبنية على Laravel مع واجهة JavaScript حديثة.',
+    summary: {
+      ar: 'متجر مستلزمات رياضية: واجهة متجر وكتالوج وإدارة طلبات ومخزون.',
+      en: 'A sports retailer: storefront, catalogue, orders and inventory.',
     },
-    highlights: {
-      en: ['Category and inventory management with promotional pricing'],
-      ar: ['إدارة الأقسام والمخزون مع أسعار العروض الترويجية'],
-    },
-    tags: ['Laravel', 'MySQL', 'JavaScript'],
+    context: { ar: 'تجارة إلكترونية', en: 'E-commerce' },
+    stack: ['Laravel', 'MySQL', 'JavaScript'],
     url: 'https://2me.com.eg/',
+    host: '2me.com.eg',
     image: asset('/projects/2me.webp'),
-    year: '2024',
-    accent: '#e3245b',
   },
 ]
 
-export type Experience = {
-  company: Text
+export type Job = {
+  id: string
   role: Text
+  company: Text
+  url?: string
   period: Text
   meta: Text
-  bullets: Text<string[]>
-  url?: string
   note?: Text
+  current?: boolean
+  bullets: Text<string[]>
 }
 
-export const experience: Experience[] = [
+export const experience: Job[] = [
   {
-    company: { en: 'Independent SaaS products', ar: 'منتجات SaaS مستقلة' },
-    role: { en: 'Founder & Full-Stack Engineer', ar: 'مؤسس ومهندس Full-Stack' },
-    period: { en: 'Mar 2026 – Present', ar: 'مارس 2026 – الآن' },
-    meta: { en: 'Remote · Saudi market', ar: 'عن بُعد · السوق السعودي' },
-    url: 'https://useazz.com/',
+    id: 'growthstack',
+    role: { ar: 'مهندس Full-Stack', en: 'Full-Stack Engineer' },
+    company: { ar: 'GrowthStack', en: 'GrowthStack' },
+    period: { ar: 'مارس 2026 – الآن', en: 'Mar 2026 – Present' },
+    meta: { ar: 'دوام كامل، عن بُعد', en: 'Full-time, remote' },
+    current: true,
     bullets: {
-      en: [
-        'Building and operating Azz, Ansheta, MediFlow Clinics and Filein end to end: product, backend, frontend, infrastructure and merchant support.',
-        'Shipped Azz to the Salla App Store and scaled it across 1,000+ active merchant stores.',
-      ],
       ar: [
-        'أبني وأشغّل Azz و Ansheta و MediFlow Clinics و Filein من البداية إلى النهاية: المنتج والأنظمة الخلفية والواجهات والبنية التحتية ودعم التجّار.',
-        'أطلقت Azz على متجر تطبيقات سلة ووسّعت انتشاره إلى أكثر من 1,000 متجر نشط.',
+        'Azz: بنيت تطبيق سلة متعدد المستأجرين (Laravel و Inertia.js و React) حتى الإطلاق، وأتولى إصداراته وصيانته.',
+        'عناصر لحظية في واجهة المتجر بلا إزاحة في التخطيط، ومعالجة غير متزامنة للوسائط على AWS S3.',
+        'Collectly: بنيت تطبيق سلة للاستلام من الفرع بـ Laravel و React.',
+      ],
+      en: [
+        'Azz: built a multi-tenant Salla app (Laravel, Inertia.js, React), took it through launch, and own its releases and maintenance.',
+        'Real-time storefront widgets with no layout shift, and an asynchronous media pipeline on AWS S3.',
+        'Collectly: built this Salla store-pickup app with Laravel and React.',
       ],
     },
   },
   {
-    company: { en: 'Al-Mansa Al-Raqmeya for Technical Information', ar: 'المنصة الرقمية لتقنية المعلومات' },
-    role: { en: 'Full-Stack Developer', ar: 'مطوّر Full-Stack' },
-    period: { en: 'Jan 2025 – Feb 2026', ar: 'يناير 2025 – فبراير 2026' },
-    meta: { en: 'Contract · Remote · Saudi Arabia', ar: 'عقد · عن بُعد · السعودية' },
-    url: 'https://www.mnsah.com.sa/',
-    bullets: {
-      en: [
-        'Optimized high-frequency backend modules, improving API response times by 35% on enterprise-scale platforms.',
-        'Delivered secure, localized SaaS solutions on customized API layers built for the Saudi commercial market.',
-        'Restructured database indexing across multiple live merchant instances, cutting query latency by 40%.',
-      ],
-      ar: [
-        'حسّنت وحدات خلفية عالية الاستخدام، فتحسّن زمن استجابة الـ API بنسبة 35% على منصات بحجم المؤسسات.',
-        'سلّمت حلول SaaS آمنة ومعرّبة على طبقات API مخصّصة ومبنية للسوق التجاري السعودي.',
-        'أعدت هيكلة فهارس قواعد البيانات عبر عدة بيئات حيّة للتجّار، فانخفض زمن تنفيذ الاستعلامات بنسبة 40%.',
-      ],
-    },
-  },
-  {
-    company: { en: 'Hash Studio Inc.', ar: 'Hash Studio Inc.' },
-    role: { en: 'Full-Stack Developer', ar: 'مطوّر Full-Stack' },
-    period: { en: 'Sep 2024 – Jan 2026', ar: 'سبتمبر 2024 – يناير 2026' },
-    meta: { en: 'Full-time · Onsite · Egypt', ar: 'دوام كامل · من المقر · مصر' },
+    id: 'hash-studio',
+    role: { ar: 'مطوّر Full-Stack', en: 'Full-Stack Developer' },
+    company: { ar: 'Hash Studio Inc.', en: 'Hash Studio Inc.' },
     url: 'https://hashstudio.com/',
+    period: { ar: 'سبتمبر 2024 – يناير 2026', en: 'Sep 2024 – Jan 2026' },
+    meta: { ar: 'دوام كامل، من المقر، مصر', en: 'Full-time, onsite, Egypt' },
     note: {
-      en: 'Promoted from Backend Development Intern (Sep 2023 – Jan 2024)',
-      ar: 'بعد ترقية من متدرب تطوير Backend (سبتمبر 2023 – يناير 2024)',
+      ar: 'سبقها تدريب في تطوير Backend بالشركة نفسها (سبتمبر 2023 – يناير 2024).',
+      en: 'Previously Backend Development Intern here (Sep 2023 – Jan 2024).',
     },
     bullets: {
-      en: [
-        'Owned full-lifecycle delivery of regional SaaS products, from local staging to production cloud environments.',
-        'Built administrative portals with Filament and Livewire, reducing internal configuration overhead by 30%.',
-      ],
       ar: [
-        'تولّيت تسليم منتجات SaaS إقليمية بدورة حياتها الكاملة، من بيئات التجربة المحلية إلى بيئات الإنتاج السحابية.',
-        'بنيت لوحات إدارية باستخدام Filament و Livewire، فانخفض عبء الإعدادات الداخلية بنسبة 30%.',
+        'Gdawel: نظام ERP سحابي متعدد المستأجرين (Laravel و Vue.js): فوترة ZATCA، عزل البيانات، والدفع المقسّم.',
+        'Basma HR: قاعدة بيانات مستقلة لكل حساب مؤسسي، و REST API لتطبيقي iOS و Android.',
+        'لوحات إدارية بـ Filament و Livewire خفّضت عبء الإعدادات الداخلية 30%.',
+      ],
+      en: [
+        'Gdawel: multi-tenant cloud ERP (Laravel, Vue.js) covering ZATCA e-invoicing, data isolation and split payments.',
+        'Basma HR: a dedicated database per enterprise account and the REST API used by the iOS and Android apps.',
+        'Admin portals with Filament and Livewire that cut internal configuration overhead by 30%.',
       ],
     },
   },
   {
-    company: { en: 'ACWAD', ar: 'ACWAD' },
-    role: { en: 'Backend Developer', ar: 'مطوّر Backend' },
-    period: { en: 'Sep 2024 – Jan 2025', ar: 'سبتمبر 2024 – يناير 2025' },
-    meta: { en: 'Contract · Remote · Turkey', ar: 'عقد · عن بُعد · تركيا' },
+    id: 'contract',
+    role: { ar: 'مطوّر متعاقد', en: 'Contract Developer' },
+    company: { ar: 'السعودية وتركيا', en: 'Saudi Arabia and Turkey' },
+    period: { ar: 'سبتمبر 2024 – فبراير 2026', en: 'Sep 2024 – Feb 2026' },
+    meta: { ar: 'دوام جزئي بجانب الوظيفة، عن بُعد', en: 'Part-time alongside the full-time role, remote' },
     bullets: {
-      en: [
-        'Designed low-latency, cross-border REST APIs handling 50,000+ requests per month under strict encryption requirements.',
-        'Coordinated version-control pipelines and distributed builds across agile, cross-functional teams.',
-      ],
       ar: [
-        'صمّمت واجهات REST API سريعة الاستجابة وعابرة للحدود تعالج أكثر من 50,000 طلب شهريًا وفق متطلبات تشفير صارمة.',
-        'نسّقت مسارات إدارة الإصدارات وعمليات البناء الموزّعة بين فرق Agile متعددة التخصصات.',
+        'المنصة الرقمية (السعودية): زمن استجابة الـ API أسرع 35%، وزمن الاستعلامات أقل 40% على أنظمة حيّة عالية الحركة.',
+        'Filein: منصة أرشفة مستندات بصلاحيات وصول وتخزين مشفّر وسجل تدقيق وبحث OCR.',
+        'ACWAD (تركيا): REST APIs بتبادل بيانات مشفّر لعملاء في أكثر من دولة.',
+      ],
+      en: [
+        'Al-Mansa Al-Raqmeya (Saudi Arabia): API responses 35% faster and query latency 40% lower on high-traffic live systems.',
+        'Filein: document archiving SaaS with access control, encrypted storage, an audit log and OCR search.',
+        'ACWAD (Turkey): REST APIs with encrypted data exchange for cross-border clients.',
       ],
     },
   },
   {
-    company: { en: 'Pure Soft', ar: 'Pure Soft' },
-    role: { en: 'Backend Development Intern', ar: 'متدرب تطوير Backend' },
-    period: { en: 'Apr 2023 – Aug 2023', ar: 'أبريل 2023 – أغسطس 2023' },
-    meta: { en: 'Egypt', ar: 'مصر' },
+    id: 'pure-soft',
+    role: { ar: 'متدرب تطوير Backend', en: 'Backend Development Intern' },
+    company: { ar: 'Pure Soft', en: 'Pure Soft' },
+    period: { ar: 'أبريل 2023 – أغسطس 2023', en: 'Apr 2023 – Aug 2023' },
+    meta: { ar: 'مصر', en: 'Egypt' },
     bullets: {
-      en: ['Refactored legacy relational schemas and resolved code-level bottlenecks in Laravel applications.'],
-      ar: ['أعدت هيكلة مخططات قواعد بيانات علائقية قديمة وعالجت اختناقات الأداء على مستوى الكود في تطبيقات Laravel.'],
+      ar: ['أعدت هيكلة مخططات قواعد بيانات قديمة وعالجت اختناقات الأداء في تطبيقات Laravel.'],
+      en: ['Refactored legacy database schemas and fixed performance bottlenecks in Laravel applications.'],
     },
   },
 ]
 
-export type SkillGroup = { title: Text; icon: LucideIcon; items: Text<string[]> }
-
-export const skills: SkillGroup[] = [
+export const skills: { id: string; title: Text; items: Text<string[]> }[] = [
   {
-    title: { en: 'Backend', ar: 'الأنظمة الخلفية' },
-    icon: Server,
+    id: 'backend',
+    title: { ar: 'الأنظمة الخلفية', en: 'Backend' },
     items: {
-      en: ['PHP', 'Laravel', 'Livewire', 'Filament', 'REST API design', 'Event-driven architecture', 'Queues & jobs', 'CodeIgniter'],
-      ar: ['PHP', 'Laravel', 'Livewire', 'Filament', 'تصميم REST API', 'معمارية مبنية على الأحداث', 'الطوابير والمهام', 'CodeIgniter'],
+      ar: ['PHP', 'Laravel', 'CodeIgniter', 'Livewire', 'Filament', 'REST APIs', 'Queues', 'Webhooks', 'PHPUnit', 'Pest'],
+      en: ['PHP', 'Laravel', 'CodeIgniter', 'Livewire', 'Filament', 'REST APIs', 'Queues', 'Webhooks', 'PHPUnit', 'Pest'],
     },
   },
   {
-    title: { en: 'Frontend', ar: 'الواجهات الأمامية' },
-    icon: MonitorSmartphone,
+    id: 'frontend',
+    title: { ar: 'الواجهات والجوال', en: 'Frontend and mobile' },
     items: {
-      en: ['React', 'Vue.js', 'Inertia.js', 'TypeScript', 'Tailwind CSS', 'GSAP', 'State management'],
-      ar: ['React', 'Vue.js', 'Inertia.js', 'TypeScript', 'Tailwind CSS', 'GSAP', 'إدارة الحالة'],
+      ar: ['React', 'React Native', 'Inertia.js', 'Vue.js', 'TypeScript', 'JavaScript', 'Tailwind CSS'],
+      en: ['React', 'React Native', 'Inertia.js', 'Vue.js', 'TypeScript', 'JavaScript', 'Tailwind CSS'],
     },
   },
   {
-    title: { en: 'Salla, Zid & E-commerce', ar: 'سلة وزد والتجارة الإلكترونية' },
-    icon: ShoppingBag,
+    id: 'databases',
+    title: { ar: 'قواعد البيانات', en: 'Databases' },
     items: {
-      en: ['Salla App Store', 'Salla REST APIs', 'Twilight theme engine', 'Zid integration', 'Webhook sync', 'Script injection', 'Conversion widgets'],
-      ar: ['متجر تطبيقات سلة', 'واجهات سلة البرمجية', 'محرّك قوالب Twilight', 'الربط مع زد', 'مزامنة Webhooks', 'حقن السكربتات', 'أدوات زيادة المبيعات'],
+      ar: ['MySQL', 'PostgreSQL', 'Redis', 'الفهرسة وضبط الاستعلامات', 'معمارية متعددة المستأجرين'],
+      en: ['MySQL', 'PostgreSQL', 'Redis', 'Indexing and query tuning', 'Multi-tenant architecture'],
     },
   },
   {
-    title: { en: 'Architecture & Data', ar: 'المعمارية والبيانات' },
-    icon: Database,
+    id: 'devops',
+    title: { ar: 'التشغيل والنشر', en: 'DevOps' },
     items: {
-      en: ['Multi-tenant (single & multi-DB)', 'MySQL optimization', 'Indexing & query tuning', 'Redis caching', 'Idempotent pipelines'],
-      ar: ['تعدد المستأجرين (قاعدة واحدة أو عدة قواعد)', 'تحسين أداء MySQL', 'الفهرسة وضبط الاستعلامات', 'التخزين المؤقت بـ Redis', 'مسارات Idempotent'],
+      ar: ['Docker', 'Kubernetes', 'CI/CD (GitHub Actions)', 'AWS (EC2, S3)', 'Linux', 'Git'],
+      en: ['Docker', 'Kubernetes', 'CI/CD (GitHub Actions)', 'AWS (EC2, S3)', 'Linux', 'Git'],
     },
   },
   {
-    title: { en: 'Payments', ar: 'المدفوعات' },
-    icon: CreditCard,
+    id: 'integrations',
+    title: { ar: 'التكاملات', en: 'Integrations' },
     items: {
-      en: ['MyFatoorah', 'Tabby', 'Tamara', 'Split payments', 'Async invoicing', 'ZATCA e-invoicing'],
-      ar: ['ماي فاتورة', 'تابي', 'تمارا', 'الدفع بالتقسيط', 'فوترة غير متزامنة', 'الفوترة الإلكترونية (ZATCA)'],
+      ar: ['MyFatoorah', 'Tabby', 'Tamara', 'فوترة ZATCA', 'WhatsApp API', 'Salla', 'Zid', 'Shopify', 'Meta APIs', 'TikTok APIs'],
+      en: ['MyFatoorah', 'Tabby', 'Tamara', 'ZATCA e-invoicing', 'WhatsApp API', 'Salla', 'Zid', 'Shopify', 'Meta APIs', 'TikTok APIs'],
     },
   },
-  {
-    title: { en: 'Cloud & Tooling', ar: 'السحابة والأدوات' },
-    icon: Cloud,
-    items: {
-      en: ['AWS EC2 & S3', 'Linux', 'Git & GitHub', 'CI pipelines', 'Docker'],
-      ar: ['AWS EC2 و S3', 'Linux', 'Git و GitHub', 'مسارات CI', 'Docker'],
-    },
-  },
-]
-
-export const marquee = [
-  'Laravel', 'React', 'Inertia.js', 'Vue.js', 'MySQL', 'Redis', 'AWS', 'Salla', 'Zid',
-  'Filament', 'Livewire', 'Tailwind CSS', 'TypeScript', 'GSAP', 'Tabby', 'Tamara', 'MyFatoorah',
 ]
 
 export const education: { title: Text; org: Text; period: Text; note?: Text }[] = [
   {
-    title: { en: 'B.Sc. in Computer Science', ar: 'بكالوريوس علوم الحاسب' },
-    org: {
-      en: 'Menoufia University · Faculty of Computers and Information',
-      ar: 'جامعة المنوفية · كلية الحاسبات والمعلومات',
-    },
-    period: { en: '2020 – 2024', ar: '2020 – 2024' },
-    note: { en: 'Cumulative grade: Very Good', ar: 'التقدير التراكمي: جيد جدًا' },
+    title: { ar: 'بكالوريوس علوم الحاسب', en: 'B.Sc. in Computer Science' },
+    org: { ar: 'جامعة المنوفية، كلية الحاسبات والمعلومات', en: 'Menoufia University, Faculty of Computers and Information' },
+    period: { ar: '2020 – 2024', en: '2020 – 2024' },
+    note: { ar: 'التقدير: جيد جدًا', en: 'Grade: Very Good' },
   },
   {
-    title: {
-      en: 'Advanced Web Development Bootcamp (PHP / Laravel)',
-      ar: 'معسكر تطوير الويب المتقدم (PHP / Laravel)',
-    },
-    org: { en: 'Information Technology Institute (ITI)', ar: 'معهد تكنولوجيا المعلومات (ITI)' },
-    period: { en: 'Completed', ar: 'مكتمل' },
+    title: { ar: 'معسكر تطوير الويب المتقدم', en: 'Advanced Web Development Bootcamp' },
+    org: { ar: 'معهد تكنولوجيا المعلومات (ITI)', en: 'Information Technology Institute (ITI)' },
+    period: { ar: 'فبراير 2023', en: 'Feb 2023' },
   },
+]
+
+export const languages: { name: Text; level: Text }[] = [
+  { name: { ar: 'العربية', en: 'Arabic' }, level: { ar: 'اللغة الأم', en: 'Native' } },
+  { name: { ar: 'الإنجليزية', en: 'English' }, level: { ar: 'إجادة مهنية', en: 'Professional working proficiency' } },
 ]

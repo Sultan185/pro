@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { asset, profile } from './data'
+import { asset, profile, skills } from './data'
 import { pathOf, type Locale } from './locale'
 import { ui } from './ui'
 
-const ogLocale = { en: 'en_US', ar: 'ar_SA' } as const
+const ogLocale = { ar: 'ar_SA', en: 'en_US' } as const
 
 export function buildMetadata(locale: Locale): Metadata {
-  const title = `${profile.name[locale]} · ${profile.role[locale]}`
+  const title = `${profile.name[locale]} | ${profile.role[locale]}`
   const description = ui.meta.description[locale]
 
   return {
@@ -19,7 +19,7 @@ export function buildMetadata(locale: Locale): Metadata {
     // Tells search engines the two pages are the same content in different languages.
     alternates: {
       canonical: asset(pathOf(locale)),
-      languages: { en: asset(pathOf('en')), ar: asset(pathOf('ar')), 'x-default': asset(pathOf('en')) },
+      languages: { ar: asset(pathOf('ar')), en: asset(pathOf('en')), 'x-default': asset(pathOf('ar')) },
     },
     openGraph: {
       type: 'website',
@@ -28,7 +28,7 @@ export function buildMetadata(locale: Locale): Metadata {
       url: asset(pathOf(locale)),
       siteName: profile.name[locale],
       locale: ogLocale[locale],
-      alternateLocale: locale === 'en' ? ogLocale.ar : ogLocale.en,
+      alternateLocale: locale === 'ar' ? ogLocale.en : ogLocale.ar,
       images: [{ url: asset('/projects/azz.webp'), width: 1200, height: 750, alt: ui.meta.ogAlt[locale] }],
     },
     twitter: { card: 'summary_large_image', title, description },
@@ -38,7 +38,7 @@ export function buildMetadata(locale: Locale): Metadata {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#09090b',
+  themeColor: '#f3f5f0',
   width: 'device-width',
   initialScale: 1,
 }
@@ -47,13 +47,14 @@ export const buildJsonLd = (locale: Locale) => ({
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name[locale],
-  alternateName: profile.name[locale === 'en' ? 'ar' : 'en'],
+  alternateName: profile.name[locale === 'ar' ? 'en' : 'ar'],
   jobTitle: profile.role[locale],
   email: `mailto:${profile.email}`,
   telephone: profile.phone,
-  url: profile.siteUrl,
+  // The page itself, base path included (https://sultan185.github.io/pro/ on GitHub Pages).
+  url: new URL(asset(pathOf(locale)), profile.siteUrl).href,
   sameAs: [profile.github, profile.linkedin],
-  address: { '@type': 'PostalAddress', addressLocality: 'Menoufia', addressCountry: 'EG' },
-  knowsAbout: ['Laravel', 'PHP', 'React', 'Inertia.js', 'Vue.js', 'MySQL', 'AWS', 'Salla', 'Multi-tenant architecture'],
+  address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+  knowsAbout: skills.flatMap((group) => group.items.en),
   knowsLanguage: ['ar', 'en'],
 })
