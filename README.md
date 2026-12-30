@@ -28,6 +28,14 @@ Personal portfolio for a Full-Stack Developer (Laravel, React, Salla ecosystem).
 
 Rules the code follows: every animation lives inside `useGSAP` (automatic cleanup), responsive and reduced-motion variants go through `gsap.matchMedia()`, SplitText uses `autoSplit` + `onSplit` so text re-splits after font load and resize, and pointer effects use `gsap.quickTo` instead of React state.
 
+### Before the scripts start
+
+The page is static HTML, so it is painted before the bundles have loaded. Nothing that the desktop intro animates may be visible in that gap, or the visitor sees the finished page, then watches it disappear and animate in again. Three things prevent that, and a new animated element at the top of the page has to follow them:
+
+- **The preloader is in the HTML of every page, hidden.** The inline script in `Document.tsx` runs before the first paint, decides whether this visit gets the preloader (desktop, motion allowed, first time in this tab) and puts `html.intro` on the page, which shows it. `Preloader.tsx` plays it once React has started. `lib/intro.ts` reads the same class, so there is one decision.
+- **What the hero intro moves is marked `data-intro`** (headline, portrait, rings, nav bar). CSS keeps it out of sight until every component has put its elements at their starting positions; `Motion.tsx`, the last component of the page, then sets `html.motion`.
+- **If the bundles have not started after 4 seconds**, the inline script sets `html.no-motion`: the preloader goes away and everything is shown as a plain static page, which it stays even if the bundles arrive later.
+
 ### Phones and tablets
 
 Below 1024px the page keeps its look but hands the motion to the browser, so a slow phone is not asked to run script on every frame. The table above describes the desktop version; this is what changes:
@@ -69,7 +77,7 @@ app/
 components/
   Document.tsx     <html>, boot script, JSON-LD, Preloader, SmoothScroll, Cursor
   Home.tsx         sticky hero + content sheet
-  Preloader.tsx    intro timeline (skipped on phones and tablets, repeat visits and reduced motion)
+  Preloader.tsx    intro timeline (desktop, motion allowed, first visit in the tab)
   Nav.tsx  Hero.tsx  Statement.tsx  Marquee.tsx
   Projects.tsx     pinned horizontal scroll
   Experience.tsx  Skills.tsx  Contact.tsx

@@ -31,6 +31,8 @@ export default function Hero() {
       // ---- 1. Desktop intro timeline (built paused, played when the preloader hands over).
       //         Phones and tablets skip it: their hero is on screen from the first paint and
       //         eases in with CSS ([data-hero-in] in globals.css), so it never waits on this script.
+      //         On desktop, what it moves is marked data-intro and kept out of sight by CSS until
+      //         this has run, or it would be painted in place first and then jump away.
       mm.add(DESKTOP, () => {
         // Arabic letters join up, so that headline moves word by word, never letter by letter.
         const split = SplitText.create(headline.current, { type: rtl ? 'lines,words' : 'lines,words,chars', mask: 'lines' })
@@ -123,6 +125,7 @@ export default function Hero() {
                 paint on a phone, and browsers only count it once it is painted fully visible. */}
             <h1
               ref={headline}
+              data-intro
               className="font-display text-[clamp(2rem,10.5vw,2.75rem)] font-semibold leading-[1.02] tracking-tightest [font-kerning:none] sm:text-[clamp(2.75rem,6.6vw,5.4rem)] sm:leading-[1]"
             >
               <Accent parts={t(ui.hero.headline)} />
@@ -172,15 +175,15 @@ export default function Hero() {
           {/* Portrait */}
           <div data-depth="1.6" data-hero-in style={stagger(3)} className="relative mx-auto hidden w-full max-w-[400px] [perspective:1200px] sm:block lg:max-w-none">
             {/* The intro scales the outer rings; the inner ones spin on their own in CSS. */}
-            <div data-orbit className="pointer-events-none absolute inset-[-6%]">
+            <div data-orbit data-intro className="pointer-events-none absolute inset-[-6%]">
               <div className="orbit h-full w-full rounded-full border border-dashed border-line-strong" />
             </div>
-            <div data-orbit className="pointer-events-none absolute inset-[-14%]">
+            <div data-orbit data-intro className="pointer-events-none absolute inset-[-14%]">
               <div className="orbit-slow relative h-full w-full rounded-full border border-line">
                 <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-primary shadow-glow" />
               </div>
             </div>
-            <div ref={frame} className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-line bg-surface will-change-transform [transform-style:preserve-3d]">
+            <div ref={frame} data-intro className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-line bg-surface will-change-transform [transform-style:preserve-3d]">
               {/* Phones never show the portrait, so it must not be fetched there: the image is
                   lazy (a hidden lazy image is skipped) and the early fetch is limited to the
                   widths that display it. */}

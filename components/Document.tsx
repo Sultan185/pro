@@ -5,12 +5,16 @@ import SmoothScroll from '@/components/SmoothScroll'
 import Cursor from '@/components/Cursor'
 import Preloader from '@/components/Preloader'
 
-// Runs before any bundle. Plain ES5 so every browser can execute it.
-//  1. marks JS as available and arms the watchdog that un-hides content
-//  2. with ?debug in the URL, prints device info and every error on screen
+// Runs before any bundle, and before the page is painted. Plain ES5 so every browser can execute it.
+//  1. marks JS as available
+//  2. decides whether this visit gets the preloader (desktop, motion allowed, first time in
+//     this tab) and puts html.intro on the page, so the preloader is the first thing painted
+//  3. arms the watchdog that un-hides content and drops the preloader if the bundles never start
+//  4. with ?debug in the URL, prints device info and every error on screen
 const bootScript = `(function(){
 var d=document.documentElement;d.classList.add('js');
-setTimeout(function(){if(!window.__motion)d.classList.add('no-motion')},4000);
+try{if(matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches){var seen;try{seen=sessionStorage.getItem('intro-seen')}catch(e){}if(seen!=='1')d.classList.add('intro')}}catch(e){}
+setTimeout(function(){if(!window.__motion){d.classList.add('no-motion');d.classList.remove('intro')}},4000);
 if(location.search.indexOf('debug')<0)return;
 var box=document.createElement('pre');
 box.dir='ltr';

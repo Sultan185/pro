@@ -34,8 +34,9 @@ export default function Nav() {
     () => {
       let ready = false
       let off = () => {}
-      // The bar is in the HTML, so it is on screen before this runs. Sliding it in only works
-      // behind the desktop preloader; on a phone it would vanish and come back.
+      // The bar is in the HTML. On desktop CSS keeps it out of sight until this has moved it
+      // above the screen (data-intro in globals.css), so it can slide in. A phone shows it from
+      // the first paint, where sliding it in would make it vanish and come back.
       if (isCompact() || window.matchMedia(REDUCED).matches) {
         ready = true
       } else {
@@ -86,7 +87,7 @@ export default function Nav() {
   )
 
   return (
-    <header ref={bar} className="fixed inset-x-0 top-0 z-50 will-change-transform">
+    <header ref={bar} data-intro className="fixed inset-x-0 top-0 z-50 will-change-transform">
       {/* Blurring what scrolls under a fixed bar is redone every frame: fine on a desktop GPU, heavy on a phone. */}
       <div className="border-b border-line bg-bg/95 lg:bg-bg/70 lg:backdrop-blur-xl">
         <div className="wrap flex h-16 items-center justify-between">

@@ -104,7 +104,18 @@
    does the hero start hidden. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   html.js [data-hero-fade] { opacity: 0; }
+  /* What the intro moves into place (headline, portrait, nav bar) is in the HTML, so it would
+     be painted where it ends up and jump to its starting position when the script starts.
+     It stays out of sight until the script has placed it (html.motion, see lib/safe.ts). */
+  html.js:not(.motion) [data-intro] { visibility: hidden; }
 }
+/* The preloader is in the HTML of every page, hidden. The inline script in Document.tsx puts
+   html.intro on the visits that get it before the first paint, so the preloader is the first
+   thing on screen and the site is never shown ahead of it. Its name rises out of a mask, so
+   the letters stay hidden until the script has put them below it (Preloader.tsx). */
+.preloader { display: none; }
+html.intro .preloader { display: flex; }
+.preloader [data-letter] { visibility: hidden; }
 /* Phones and tablets: the hero is readable at first paint and eases in with plain CSS.
    Nothing here waits for JavaScript. */
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
@@ -170,6 +181,10 @@
 html.no-motion [data-reveal],
 html.no-motion [data-rise],
 html.no-motion [data-hero-fade],
+html.no-motion [data-intro],
+html.no-motion [data-portrait],
+html.no-motion [data-badge],
+html.no-motion [data-nav-item],
 html.no-motion [data-panel],
 html.no-motion [data-skill],
 html.no-motion [data-job-part],
@@ -182,6 +197,7 @@ html.no-motion header {
   visibility: visible !important;
   clip-path: none !important;
 }
+html.no-motion .preloader { display: none !important; }
 
 /* ---- Arabic page (html lang="ar" dir="rtl"). Layout mirroring is done with ar: utilities. */
 /* Letter-spacing pulls joined Arabic letters apart. */

@@ -10,6 +10,13 @@ export function failOpen(err?: unknown) {
   if (err) console.error('[motion] disabled after error:', err)
 }
 
+/**
+ * Called by Motion.tsx, the last component of the page, so every component before it has
+ * already put what it animates at its starting position. html.motion then lets go of the CSS
+ * that kept those elements out of sight until now ([data-intro] in globals.css).
+ */
 export function markMotionReady() {
-  if (typeof window !== 'undefined') (window as unknown as { __motion?: boolean }).__motion = true
+  if (typeof window === 'undefined') return
+  ;(window as unknown as { __motion?: boolean }).__motion = true
+  document.documentElement.classList.add('motion')
 }

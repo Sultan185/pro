@@ -1,13 +1,23 @@
 /**
  * Tiny coordination point between the preloader and everything that must wait
  * for it (hero intro, smooth scroll start). No React state, no re-renders.
+ *
+ * Whether a visit gets the preloader is decided by the inline script in Document.tsx, which
+ * puts html.intro on the page before the first paint. Deciding it here, after React has
+ * started, would show the site first and cover it a moment later.
  */
 let done = false
 let waiters: Array<() => void> = []
 
-export const introFinished = () => done
+const page = () => (typeof document === 'undefined' ? null : document.documentElement)
+
+/** True while the preloader is still to play, or is playing. */
+export const introDue = () => !done && !!page()?.classList.contains('intro')
+
+export const introFinished = () => !introDue()
 
 export const finishIntro = () => {
+  page()?.classList.remove('intro')
   if (done) return
   done = true
   waiters.forEach((w) => w())
@@ -15,7 +25,7 @@ export const finishIntro = () => {
 }
 
 export const onIntroDone = (cb: () => void) => {
-  if (done) {
+  if (!introDue()) {
     cb()
     return () => {}
   }
@@ -31,18 +41,7 @@ export const onIntroDone = (cb: () => void) => {
  */
 export const isCompact = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
 
-/** True when the preloader should be skipped (phone, repeat visit in this tab, or reduced motion). */
-export const shouldSkipIntro = () => {
-  if (typeof window === 'undefined') return true
-  if (isCompact()) return true
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true
-  try {
-    return sessionStorage.getItem('intro-seen') === '1'
-  } catch {
-    return false
-  }
-}
-
+/** The preloader plays once per tab: the inline script in Document.tsx reads this back. */
 export const markIntroSeen = () => {
   try {
     sessionStorage.setItem('intro-seen', '1')
