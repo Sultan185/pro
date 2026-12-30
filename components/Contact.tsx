@@ -16,8 +16,8 @@ const channels = [
   { label: ui.contact.email, value: profile.email, href: `mailto:${profile.email}`, Icon: Mail },
   { label: ui.contact.whatsapp, value: profile.phone, href: profile.whatsapp, Icon: MessageCircle },
   { label: ui.contact.phone, value: profile.phone, href: profile.phoneHref, Icon: Phone },
-  { label: brand('LinkedIn'), value: 'mohamed-soltan', href: profile.linkedin, Icon: Linkedin },
-  { label: brand('GitHub'), value: 'Sultan185', href: profile.github, Icon: Github },
+  { label: brand('LinkedIn'), value: profile.linkedinHandle, href: profile.linkedin, Icon: Linkedin },
+  { label: brand('GitHub'), value: profile.githubHandle, href: profile.github, Icon: Github },
 ]
 
 export default function Contact() {

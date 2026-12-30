@@ -197,7 +197,7 @@ export default function Hero() {
               <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
                 <div>
                   <p className="font-display text-lg font-semibold">{t(profile.name)}</p>
-                  <p className="font-mono text-[11px] uppercase tracking-widest text-primary-soft">Laravel · React · Salla</p>
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-primary-soft">{profile.stack}</p>
                 </div>
                 <a
                   data-badge

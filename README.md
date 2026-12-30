@@ -104,12 +104,14 @@ public/
 Facts about you and your work are in `lib/data.ts`; headings, buttons and other interface copy are in `lib/ui.ts`. Each text is written once per language:
 
 ```ts
-kicker: { en: 'Premium perfume e-commerce', ar: 'متجر إلكتروني للعطور الفاخرة' },
+kicker: { en: 'Clinic booking and management', ar: 'حجز وإدارة العيادات' },
 ```
 
-TypeScript reports any text that is missing a language. Product, company and technology names stay in Latin script in both languages.
+TypeScript reports any text that is missing a language. Product and technology names stay in Latin script in both languages; brands with an Arabic name of their own (سلة، تابي) use it on the Arabic page.
 
-To add a project, append an entry to `projects` and drop a 1200×750 WebP screenshot in `public/projects/`. Set `featured: true` to give it a larger card.
+The facts follow the CV. When the CV changes, update three places together: `public/Mohamed_Ashraf_Sultan_CV.pdf` (the English CV, copied in as a finished PDF), `cv/cv-ar.html` (its Arabic version, see below) and `lib/data.ts`.
+
+To add a project, append an entry to `projects` and drop a 1200×750 WebP screenshot in `public/projects/`. Keep the description to two sentences: what the product does, then what you did on it. Leave `url` out when there is no public page to open, and the screenshot is shown without a link. Only list a project whose live page still matches what the description says it is built with.
 
 ## Arabic CV
 
@@ -119,7 +121,7 @@ Each page offers the CV in its own language. The Arabic one is written in `cv/cv
 python3 cv/build.py    # needs Chromium or Chrome, pypdf and network access for the fonts
 ```
 
-The script stops if a font failed to download or if the CV no longer fits on two pages. The CV uses no vowel marks and no optional ligatures: both come out scrambled when text is copied from the PDF, which is how recruiting software reads it.
+The script stops if a font failed to download or if the CV no longer fits on one page. The CV uses no vowel marks and no optional ligatures: both come out scrambled when text is copied from the PDF, which is how recruiting software reads it. It also avoids the word «أكثر», which `pdftotext` reads as two words.
 
 ## Develop / build
 

@@ -14,15 +14,15 @@ from pypdf import PdfReader, PdfWriter
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'cv' / 'cv-ar.html'
 TARGET = ROOT / 'public' / 'Mohamed_Ashraf_Sultan_CV_AR.pdf'
-PAGES = 2
+PAGES = 1
 # If one of these is not embedded, its download failed and Chromium fell back to a system font.
-FONTS = ('IBMPlexSansArabic', 'Inter', 'JetBrainsMono')
+FONTS = ('IBMPlexSansArabic', 'Inter')
 
 METADATA = {
-    '/Title': 'محمد أشرف سلطان – مطور Full-Stack (Laravel، React، سلة)',
+    '/Title': 'محمد أشرف سلطان – مطور Full-Stack (Laravel، React، React Native، Node.js)',
     '/Author': 'محمد أشرف سلطان',
     '/Subject': 'السيرة الذاتية',
-    '/Keywords': 'Laravel, React, Inertia, Salla, Multi-tenant SaaS, Full-Stack Developer, سلة, مطور Full-Stack',
+    '/Keywords': 'Laravel, React, React Native, Node.js, Inertia.js, Multi-tenant SaaS, REST APIs, Full-Stack Developer, مطور Full-Stack',
 }
 
 

@@ -10,14 +10,14 @@ export const ui = {
 
   meta: {
     description: {
-      en: 'Full-Stack Developer shipping multi-tenant SaaS on Laravel, React and the Salla ecosystem. Salla App Store apps, ERP, clinic and EdTech platforms running across 1,000+ live merchant stores.',
-      ar: 'مطوّر Full-Stack يبني منتجات SaaS متعددة المستأجرين باستخدام Laravel و React ومنظومة سلة. تطبيقات على متجر تطبيقات سلة وأنظمة ERP وعيادات ومنصات تعليمية تعمل في أكثر من 1,000 متجر نشط.',
+      en: 'Full-Stack Developer in Cairo with 3+ years building production SaaS on Laravel and React: multi-tenant systems, REST APIs, payment integrations and React Native apps.',
+      ar: 'مطوّر Full-Stack في القاهرة بخبرة أكثر من 3 سنوات في بناء منتجات SaaS بـ Laravel و React: أنظمة متعددة المستأجرين، REST APIs، تكاملات الدفع، وتطبيقات React Native.',
     } as Text,
     keywords: {
-      en: ['Laravel developer', 'Full-Stack Developer', 'Salla App Store', 'React', 'Inertia.js', 'Multi-tenant SaaS', 'Saudi Arabia', 'Egypt', 'Remote'],
-      ar: ['مطور Laravel', 'مطور Full-Stack', 'متجر تطبيقات سلة', 'React', 'Inertia.js', 'SaaS متعدد المستأجرين', 'السعودية', 'مصر', 'عمل عن بعد'],
+      en: ['Full-Stack Developer', 'Laravel developer', 'React', 'React Native', 'Node.js', 'Inertia.js', 'Multi-tenant SaaS', 'Salla apps', 'Saudi Arabia', 'Egypt', 'Remote'],
+      ar: ['مطور Full-Stack', 'مطور Laravel', 'React', 'React Native', 'Node.js', 'Inertia.js', 'SaaS متعدد المستأجرين', 'تطبيقات سلة', 'السعودية', 'مصر', 'عمل عن بعد'],
     } as Text<string[]>,
-    ogAlt: { en: 'Azz on the Salla App Store', ar: 'تطبيق Azz على متجر تطبيقات سلة' } as Text,
+    ogAlt: { en: 'Azz, a reviews app for Salla stores', ar: 'Azz، تطبيق تقييمات لمتاجر سلة' } as Text,
   },
 
   nav: {
@@ -35,8 +35,8 @@ export const ui = {
 
   hero: {
     headline: {
-      en: ['Building SaaS that ', 'holds up', ' under real load.'],
-      ar: ['أبني منتجات SaaS ', 'تصمد', ' تحت الضغط الحقيقي.'],
+      en: ['I build and run ', 'SaaS products', '.'],
+      ar: ['أبني منتجات SaaS ', 'وأتولّى تشغيلها', '.'],
     } as Headline,
     seeWork: { en: 'See the work', ar: 'شاهد الأعمال' } as Text,
     downloadCv: { en: 'Download CV', ar: 'تحميل السيرة الذاتية' } as Text,
@@ -47,18 +47,18 @@ export const ui = {
   },
 
   statement: {
-    eyebrow: { en: 'What I do', ar: 'ما أقدّمه' } as Text,
+    eyebrow: { en: 'About', ar: 'نبذة' } as Text,
     body: {
-      en: 'I take products from a blank repo to thousands of paying merchants. Multi-tenant Laravel backends, React and Inertia frontends, webhook pipelines that never double-fire, and payment flows that reconcile to the cent, built for the Saudi and Gulf market.',
-      ar: 'آخذ المنتجات من مستودع فارغ إلى آلاف التجّار المشتركين. أنظمة Laravel خلفية متعددة المستأجرين، وواجهات React و Inertia، ومسارات Webhook لا تتكرر أحداثها أبدًا، ومسارات دفع تتطابق حتى آخر هللة، مبنية للسوق السعودي والخليجي.',
+      en: 'I work at GrowthStack on Azz and Collectly, two apps for Salla stores. Before that I worked on ERP, HR and document archiving systems for companies in Egypt, Saudi Arabia and Turkey.',
+      ar: 'أعمل في GrowthStack على Azz و Collectly، وهما تطبيقان لمتاجر سلة. قبل ذلك عملت على أنظمة ERP وموارد بشرية وأرشفة مستندات لشركات في مصر والسعودية وتركيا.',
     } as Text,
   },
 
   projects: {
     eyebrow: { en: 'Selected work', ar: 'أعمال مختارة' } as Text,
     title: {
-      en: ['Products in production, ', 'not demos.', ''],
-      ar: ['منتجات تعمل فعليًا، ', 'لا نماذج تجريبية.', ''],
+      en: ['Products I have ', 'worked on', '.'],
+      ar: ['منتجات ', 'عملت عليها', '.'],
     } as Headline,
     scroll: { en: 'Scroll', ar: 'مرّر' } as Text,
     next: { en: 'Next', ar: 'التالي' } as Text,
@@ -75,25 +75,24 @@ export const ui = {
   experience: {
     eyebrow: { en: 'Experience', ar: 'الخبرات' } as Text,
     title: {
-      en: ['Three years, four teams, ', 'one obsession', ': systems that stay fast.'],
-      // "و" and ":" stay inside the accent: split apart, they would wrap onto their own lines.
-      ar: ['ثلاث سنوات وأربعة فرق، ', 'وهاجس واحد:', ' أنظمة تبقى سريعة.'],
+      en: ['Jobs and contracts, ', '2023 to today', '.'],
+      ar: ['وظائف وعقود، ', 'من 2023 إلى اليوم', '.'],
     } as Headline,
     blurb: {
-      en: 'Remote contracts for Saudi and Turkish companies alongside a full-time role in Egypt, then my own products.',
-      ar: 'عقود عمل عن بُعد مع شركات سعودية وتركية بجانب وظيفة بدوام كامل في مصر، ثم منتجاتي الخاصة.',
+      en: 'Full-time at GrowthStack since March 2026, with freelance mobile work alongside.',
+      ar: 'دوام كامل في GrowthStack منذ مارس 2026، مع عمل حر في تطبيقات الجوال.',
     } as Text,
   },
 
   skills: {
-    eyebrow: { en: 'Capabilities', ar: 'القدرات' } as Text,
+    eyebrow: { en: 'Skills', ar: 'المهارات' } as Text,
     title: {
-      en: ['Full stack, with a bias toward ', 'the hard parts.', ''],
-      ar: ['تطوير متكامل، مع ميل إلى ', 'الأجزاء الصعبة.', ''],
+      en: ['What I ', 'work with', '.'],
+      ar: ['التقنيات التي ', 'أعمل بها', '.'],
     } as Headline,
     blurb: {
-      en: 'Tenancy, payments, webhooks and query performance are where projects fail. Those are the pieces I own first.',
-      ar: 'تعدد المستأجرين والمدفوعات والـ Webhooks وأداء الاستعلامات هي المواضع التي تتعثر عندها المشاريع. وهذه هي الأجزاء التي أتولّاها أولًا.',
+      en: 'Most of my work is Laravel and React. Node.js and React Native are part of my current projects.',
+      ar: 'أغلب عملي بـ Laravel و React، وأستخدم Node.js و React Native في مشاريعي الحالية.',
     } as Text,
   },
 
@@ -105,12 +104,12 @@ export const ui = {
     } as Text<[string, string]>,
     eyebrow: { en: 'Contact', ar: 'تواصل' } as Text,
     title: {
-      en: ['Have a product that needs to scale? ', "Let's talk.", ''],
-      ar: ['لديك منتج يحتاج إلى التوسّع؟ ', 'لنتحدث.', ''],
+      en: ['Hiring, or have a project? ', 'Write to me', '.'],
+      ar: ['لديك وظيفة أو مشروع؟ ', 'راسلني', '.'],
     } as Headline,
     body: {
-      en: 'Open to remote full-time roles and contract work across KSA and the GCC. I reply within a day.',
-      ar: 'متاح لوظائف بدوام كامل عن بُعد وللعمل بنظام التعاقد في السعودية ودول الخليج. أردّ خلال يوم واحد.',
+      en: 'Open to remote roles and contract work in Saudi Arabia and the Gulf. I reply within a day.',
+      ar: 'متاح لوظائف عن بُعد وللعمل بالتعاقد في السعودية ودول الخليج. أردّ خلال يوم.',
     } as Text,
     email: { en: 'Email', ar: 'البريد الإلكتروني' } as Text,
     whatsapp: { en: 'WhatsApp', ar: 'واتساب' } as Text,

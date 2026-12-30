@@ -106,10 +106,11 @@ export default function Experience() {
                 <p data-job-part className="mt-1 flex flex-wrap items-center gap-x-2 text-muted">
                   {x.url ? (
                     <a href={x.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-fg underline-offset-4 hover:underline">
-                      {t(x.company)} <ArrowUpRight size={14} className="ar:-scale-x-100" />
+                      {/* bdi: a Latin name ending in a dot ("Inc.") keeps the dot on its right in Arabic. */}
+                      <bdi>{t(x.company)}</bdi> <ArrowUpRight size={14} className="ar:-scale-x-100" />
                     </a>
                   ) : (
-                    <span className="text-fg">{t(x.company)}</span>
+                    <bdi className="text-fg">{t(x.company)}</bdi>
                   )}
                   <span className="text-dim">·</span>
                   <span className="text-sm">{t(x.meta)}</span>

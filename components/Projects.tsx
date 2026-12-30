@@ -14,6 +14,11 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 function Panel({ p, i }: { p: Project; i: number }) {
   const { rtl, t } = useLocale()
+  // A project with no public page shows its screenshot without a link or the "open" arrow.
+  const Frame = p.url ? 'a' : 'div'
+  const link = p.url
+    ? { href: p.url, target: '_blank', rel: 'noopener noreferrer', 'data-cursor': t(ui.projects.open) }
+    : {}
   return (
     <article
       data-panel
@@ -21,11 +26,9 @@ function Panel({ p, i }: { p: Project; i: number }) {
       className="group relative flex w-full min-w-0 shrink-0 flex-col hscroll:h-full hscroll:w-[46vw] xl:hscroll:w-[42vw]"
       style={{ ['--accent' as string]: p.accent }}
     >
-      <a
-        href={p.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-cursor={t(ui.projects.open)}
+      <Frame
+        {...link}
+        data-frame
         className="relative block aspect-[16/10] overflow-hidden rounded-3xl border border-line bg-surface hscroll:aspect-auto hscroll:min-h-0 hscroll:flex-1"
       >
         {/* Wider than its frame, and its own layer, only in the desktop row where it drifts sideways.
@@ -49,10 +52,12 @@ function Panel({ p, i }: { p: Project; i: number }) {
         <span className="absolute right-5 top-5 rounded-full border border-white/15 bg-black/60 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-white/80 lg:bg-black/40 lg:backdrop-blur">
           {p.year}
         </span>
-        <span className="absolute bottom-5 right-5 grid h-12 w-12 place-items-center rounded-full bg-fg text-bg transition-transform duration-500 group-hover:rotate-45 group-hover:scale-110">
-          <ArrowUpRight size={20} />
-        </span>
-      </a>
+        {p.url && (
+          <span className="absolute bottom-5 right-5 grid h-12 w-12 place-items-center rounded-full bg-fg text-bg transition-transform duration-500 group-hover:rotate-45 group-hover:scale-110">
+            <ArrowUpRight size={20} />
+          </span>
+        )}
+      </Frame>
 
       <div data-panel-body dir={rtl ? 'rtl' : undefined} className="pt-5">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] ar:text-[13px]" style={{ color: 'var(--accent)' }}>{t(p.kicker)}</p>
@@ -152,7 +157,7 @@ export default function Projects() {
 
       // ---- Hover tilt on fine pointers
       mm.add(FINE, () => {
-        const cleanups = gsap.utils.toArray<HTMLElement>('[data-panel] > a').map((el) => {
+        const cleanups = gsap.utils.toArray<HTMLElement>('[data-panel] > [data-frame]').map((el) => {
           gsap.set(el, { transformPerspective: 1100 })
           const rx = gsap.quickTo(el, 'rotateX', { duration: 0.7, ease: 'power3' })
           const ry = gsap.quickTo(el, 'rotateY', { duration: 0.7, ease: 'power3' })

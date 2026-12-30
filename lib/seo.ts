@@ -53,7 +53,7 @@ export const buildJsonLd = (locale: Locale) => ({
   telephone: profile.phone,
   url: profile.siteUrl,
   sameAs: [profile.github, profile.linkedin],
-  address: { '@type': 'PostalAddress', addressLocality: 'Menoufia', addressCountry: 'EG' },
-  knowsAbout: ['Laravel', 'PHP', 'React', 'Inertia.js', 'Vue.js', 'MySQL', 'AWS', 'Salla', 'Multi-tenant architecture'],
+  address: { '@type': 'PostalAddress', addressLocality: 'Cairo', addressCountry: 'EG' },
+  knowsAbout: ['Laravel', 'PHP', 'React', 'React Native', 'Node.js', 'Inertia.js', 'Vue.js', 'MySQL', 'PostgreSQL', 'AWS', 'Multi-tenant architecture'],
   knowsLanguage: ['ar', 'en'],
 })
